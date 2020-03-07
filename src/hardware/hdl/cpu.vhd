@@ -4,6 +4,7 @@ use IEEE.NUMERIC_STD.ALL;
 use IEEE.std_logic_unsigned.all;
 use IEEE.math_real."ceil";
 use IEEE.math_real."log2";
+use ieee.std_logic_textio.all; -- for reporting
 
 entity cpu is
     generic (
@@ -24,6 +25,12 @@ entity cpu is
     inst_re : out std_logic;
     inst_rdy : in std_logic;
 
+        -- Data memory bus
+        data_width : out std_logic_vector(1 downto 0); -- "00" -> 1 byte, "01" -> 2 bytes, "10" -> 4 bytes, "11" -> invalid / 8 bytes for RV64
+        data_addr, data_wdata : out std_logic_vector(31 downto 0);
+        data_rdata : in std_logic_vector(31 downto 0);
+        data_re, data_we : out std_logic;
+        data_rdy, data_wack : in std_logic;
 
     err : out std_logic
   );
@@ -308,7 +315,7 @@ architecture behavioural of cpu is
             when others =>
                 return pc; -- error
         end case;
-
+        return pc;
     end function;
 
     impure function get_unit_selector_valid (
@@ -318,7 +325,7 @@ architecture behavioural of cpu is
     begin
         for i in NUM_CORES-1 downto 0 loop
             if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
-                if (fifo_empty(i) = '1') or (fifo_full(i) = '0') then
+                if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
                     return '1';
                 end if;
             end if;
@@ -336,21 +343,25 @@ architecture behavioural of cpu is
         if get_unit_selector_valid(instruction) = '1' then
             for i in 0 to NUM_CORES-1 loop
                 if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
-                    if fifo_empty(i) = '1' then -- take first empty one
+                    if fifo_full(i) = '0' then
                         return i;
                     end if;
-                    if fifo_full(i) = '0' then
-                        if mininitialized = false then
-                            minsize := to_integer(unsigned(fifo_fill_size(i)));
-                        elsif to_integer(unsigned(fifo_fill_size(i))) < minsize then -- take the one that's least full
-                            minidx := i;
-                            minsize := to_integer(unsigned(fifo_fill_size(i)));
-                        end if;
-                    end if;
+
+                    -- if fifo_empty(i) = '1' then -- take first empty one
+                    --     return i;
+                    -- end if;
+                    -- if fifo_full(i) = '0' then
+                    --     if mininitialized = false then
+                    --         minsize := to_integer(unsigned(fifo_fill_size(i)));
+                    --     elsif to_integer(unsigned(fifo_fill_size(i))) < minsize then -- take the one that's least full
+                    --         minidx := i;
+                    --         minsize := to_integer(unsigned(fifo_fill_size(i)));
+                    --     end if;
+                    -- end if;
                 end if;
             end loop;
         end if;
-        return minidx;
+        return 0; --minidx;
     end function;
 
     impure function decode_alu_instruction (
@@ -501,7 +512,6 @@ architecture behavioural of cpu is
 
     type instruction_entry_t is array (natural range <>) of std_logic_vector(162 downto 0);
 
-    signal enqueue_instruction : std_logic;
 
 -- integrated regfile
 -- Registers
@@ -512,13 +522,14 @@ signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
 signal locks : lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
 signal wb_addr : wb_addr_t(NUM_CORES-1 downto 0) := (others => 0);
 signal wb_data : word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
-signal eu_instruction_input, eu_last_instruction_executed : word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
 signal eu_busy, eu_clk, eu_wb_we : std_logic_vector(NUM_CORES-1 downto 0);
 
-type INT_ARRAY is array (integer range 0 to NUM_REGS-1) of integer;
-signal eu_new_rd, eu_last_rd : INT_ARRAY(NUM_CORES-1 downto 0);
-signal eu_new_rs1, eu_new_rs2, eu_last_rs1, eu_last_rs2, eu_new_pc, eu_last_pc, eu_new_instruction, eu_last_instruction : word_t(NUM_CORES-1 downto 0);
+type INT_ARRAY is array (natural range <>) of integer;
+type rat_idx_array_t is array(natural range <>) of integer range 0 to NUM_REGS-1;
+signal eu_rd : rat_idx_array_t(NUM_CORES-1 downto 0);
+signal eu_new_rs1, eu_new_rs2, eu_last_rs1, eu_last_rs2, eu_result, wb_data_r, eu_reg_rs1, eu_reg_rs2, eu_pc, eu_instruction : word_t(NUM_CORES-1 downto 0);
 signal eu_new_do_writeback, eu_last_do_writeback : std_logic;
+signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
 
 --attribute syn_ramstyle : string;
 --    attribute syn_ramstyle of registers : signal is "rw_check";
@@ -535,11 +546,15 @@ type register_allocation_entry_t is array (natural range<>) of integer range NUM
 signal register_allocation_table : register_allocation_entry_t(REG_COUNT-1 downto 0);
 signal rat_index : integer range NUM_REGS-1 downto 0 := 0;
 
+signal core_toggle_in, core_toggle_out, core_toggle_out_r, wb_we : std_logic_vector(NUM_CORES-1 downto 0);
+
+signal requires_rs1, requires_rs2 : std_logic;
 
 begin
 
 
-
+    requires_rs1 <= use_rs1(instruction);
+    requires_rs2 <= use_rs2(instruction);
 
     i_inst_addr <= pc;
     inst_addr <= i_inst_addr;
@@ -552,7 +567,7 @@ begin
     inst_width <= "10";
 
 
-    fsm: process(state, pc, inst_rdy, opcode)
+    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -560,8 +575,8 @@ begin
         inst_re <= '0';
         err <= '0';
 
-        update_rat <= '0';
-
+        --update_rat <= '0';
+        fifo_we <= (others => '0');
 
         case state is
             when FETCH_INSTRUCTION =>
@@ -574,11 +589,13 @@ begin
             when EXECUTE =>
                 n_pc <= get_next_pc(instruction, pc, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status);
 
-                if get_unit_selector_valid(instruction) = '1' then
-                    enqueue_instruction <= use_rd(instruction);
-                    update_rat <= use_rd(instruction);
+                if (get_unit_selector_valid(instruction) = '1')
+                and (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
+                and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
+                then
+                    --update_rat <= use_rd(instruction);
                     n_state <= FETCH_INSTRUCTION;
-                    fifo_we(get_unit_selector(instruction)) <= '1';
+                    fifo_we(get_unit_selector(instruction)) <= use_rd(instruction);
                 -- elsif decode_error(to_integer(unsigned(opcode))) = '1' then
                 --     n_state <= PANIC;
                 end if;
@@ -590,38 +607,10 @@ begin
         end case;
     end process;
 
-    synchronous: process(rst, clk)
-    begin
-        if rst = '1' then
-            state <= FETCH_INSTRUCTION;
-            instruction <= (others => '0');
-            pc <= entry_point;
-
-            register_allocation_table <= (others => 0);
-            rat_index <= 0;
-
-        elsif rising_edge(clk) then
-
-            if update_rat = '1' then
-                register_allocation_table(rd) <= rat_index;
-                rat_index <= rat_index + 1;
-            end if;
-
-            pc <= n_pc;
-            if set_instruction = '1' then
-                instruction <= inst_rdata;
-            end if;
-
-            state <= n_state;
-
-        end if;
-    end process;
-
-
 -- internal registerfile
 
 
-process(rst, clk)
+process(rst, clk)--, use_rd(instruction) = '1' then --update_rat)
 begin
     if rst = '1' then
         registers <= (others => (others => '0'));
@@ -631,8 +620,19 @@ begin
         reg_rs2 <= (others => '0');
         rs1_lock_status <= '0';
         rs2_lock_status <= '0';
-        
+        rat_index <= 0;
+        register_allocation_table <= (others => 0);
+        state <= FETCH_INSTRUCTION;
+        instruction <= (others => '0');
+        pc <= entry_point;
     elsif rising_edge(clk) then
+
+        pc <= n_pc;
+        if set_instruction = '1' then
+            instruction <= inst_rdata;
+        end if;
+
+        state <= n_state;
 
         reg_rs1 <= (others => '0');
         reg_rs2 <= (others => '0');
@@ -640,7 +640,12 @@ begin
         rs1_lock_status <= '0';
         rs2_lock_status <= '0';
 
-        for i in 1 to NUM_REGS-1 loop
+        if use_rd(instruction) = '1' then --update_rat = '1' then
+            register_allocation_table(rd) <= rat_index;
+            rat_index <= rat_index + 1;
+        end if;
+
+        for i in 0 to NUM_REGS-1 loop
             if locks(i) /= 0 then
                 awaiting_writeback <= '1';
             end if;
@@ -661,14 +666,15 @@ begin
             end if;
 
 
-            if (update_rat = '1')
-                and (i = register_allocation_table(rd)) and (locks(i) = 0) then
-                locks(i) <= get_unit_selector(instruction);
+            if (use_rd(instruction) = '1') --(update_rat = '1') 
+            and (i = rat_index) and (locks(i) = 0) then
+                --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);  
+                locks(i) <= get_unit_selector(instruction)+1;
             end if;
 
 
             for j in NUM_CORES-1 downto 0 loop
-                if (rf_wb_we(j) = '1') and (i = wb_addr(j)) and (locks(i) = j)  then
+                if (rf_wb_we(j) = '1') and (i = wb_addr(j)) and (locks(i) = (j+1))  then
                     locks(i) <= 0;
                     registers(i) <= wb_data(j);
                 end if;
@@ -679,10 +685,61 @@ begin
 
     end if;
 end process;
+    
+process(rst,clk)
+begin
+    if (rst = '1') then
+        core_toggle_in <= (others => '0');
+    elsif rising_edge(clk) then
+        for i in 0 to NUM_CORES-1 loop
+            if fifo_we(i) = '1' then
+                if core_toggle_in(i) = core_toggle_out(i) then
+                    core_toggle_in(i) <= not core_toggle_in(i);
+                end if;
+            end if;
+        end loop;
+    end if;
+end process;
 
-process
+process(rst,clk)--,eu_clk)
+begin
+    for i in 0 to NUM_CORES-1 loop
+        if (rst = '1') then
+            core_toggle_out_r <= (others => '0');
+            core_toggle_out <= (others => '0');
+            --result_r <= (others => (others => '0'));
+            wb_data <= (others => (others => '0'));
+        elsif rising_edge(clk) then --eu_clk(i)) then
+            core_toggle_out(i) <= core_toggle_in(i);
+            core_toggle_out_r(i) <= core_toggle_out(i);
+            --result_r(i) <= result(i);
+            wb_data(i) <= eu_result(i);
+        end if;
+    end loop;
+end process;
+
+process(core_toggle_out, core_toggle_out_r, core_toggle_in) --, result_r)
+begin
+    for i in 0 to NUM_CORES-1 loop
+        rf_wb_we(i) <= '0';
+        if (core_toggle_out(i) /= core_toggle_out_r(i)) and (eu_instruction_valid(i) = '1') then
+            rf_wb_we(i) <= '1';
+        end if;
+        
+        --wb_wdata(i) <= wb_data_r(i);
+        
+        fifo_full(i) <= '1';
+        if core_toggle_in(i) = core_toggle_out(i) then
+            fifo_full(i) <= '0';
+        end if;
+    end loop;
+end process;
+
+
+process(clk)
 begin
     for i in NUM_CORES-1 downto 0 loop
+        eu_clk(i) <= clk;
         case i is
             when 0 =>
                 opcodes_supported(i)(to_integer(unsigned(S_TYPE))) <= '1';
@@ -697,7 +754,57 @@ begin
         end case;
     end loop;
 end process;
-    
+
+-- EU0 - MMU
+-- sync_eu0: process(rst,clk)
+-- begin
+
+-- end process;
+
+-- async_eu0: process
+-- begin
+--     eu_result(0) <= (others => '0');
+-- end process;
+
+-- EU1-7 - regular core
+sync_eu_alu: process(rst,clk)
+begin
+    if rst = '1' then
+        for i in 1 to NUM_CORES-1 loop
+            eu_reg_rs1(i) <= (others => '0');
+            eu_reg_rs2(i) <= (others => '0');
+            eu_rd(i) <= 0;
+            eu_pc(i) <= (others => '0');
+            eu_instruction(i) <= (others => '0');
+            eu_instruction_valid(i) <= '0';
+        end loop;
+    elsif rising_edge(clk) then -- do not change!
+        for i in 1 to NUM_CORES-1 loop
+            if fifo_we(i) = '1' then
+                eu_reg_rs1(i) <= reg_rs1;
+                eu_reg_rs2(i) <= reg_rs2;
+                eu_rd(i) <= rat_index;
+                eu_pc(i) <= pc;
+                eu_instruction(i) <= instruction;
+                eu_instruction_valid(i) <= '1';
+            end if;
+        end loop;
+    end if;
+end process;
+
+async_eu_alu: process(rst,clk) -- should be eu_clk
+begin
+    -- if rst = '1' then
+    --     eu_result(1) <= (others => '0');
+    -- elsif rising_edge(clk) then
+for i in 1 to NUM_CORES-1 loop
+        eu_result(i) <= eu_reg_rs1(i)+X"00000001";
+        wb_addr(i) <= eu_rd(i);
+    --    eu_result(1) <= decode_alu_instruction (eu_instruction(1), eu_reg_rs1(1), eu_reg_rs2(1), eu_pc(1), opcodes_supported(1));
+    -- end if;
+end loop;
+end process;
+
 
 
 end behavioural;

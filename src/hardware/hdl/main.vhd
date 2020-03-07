@@ -25,14 +25,14 @@ end main;
 
 architecture behavioural of main is
 
-      component registerFile PORT (
-        clk : in std_logic;
-        rs1, rs2, rd : in std_logic_vector(4 downto 0);
-        data_out_rs1, data_out_rs2 : out std_logic_vector(31 downto 0);
-        data_in_rd : in std_logic_vector(31 downto 0);
-        we : in std_logic
-      );
-      end component;
+      -- component registerFile PORT (
+      --   clk : in std_logic;
+      --   rs1, rs2, rd : in std_logic_vector(4 downto 0);
+      --   data_out_rs1, data_out_rs2 : out std_logic_vector(31 downto 0);
+      --   data_in_rd : in std_logic_vector(31 downto 0);
+      --   we : in std_logic
+      -- );
+      -- end component;
 
 
       component cpu PORT (
@@ -52,11 +52,11 @@ architecture behavioural of main is
         data_re, data_we : out std_logic;
         data_rdy, data_wack : in std_logic;
     
-        -- Register file
-        registerfile_rs1, registerfile_rs2, registerfile_rd : out std_logic_vector(4 downto 0);
-        registerfile_wdata_rd : out std_logic_vector(31 downto 0);
-        registerfile_rdata_rs1, registerfile_rdata_rs2 : in std_logic_vector(31 downto 0);
-        registerfile_we : out std_logic;
+        -- -- Register file
+        -- registerfile_rs1, registerfile_rs2, registerfile_rd : out std_logic_vector(4 downto 0);
+        -- registerfile_wdata_rd : out std_logic_vector(31 downto 0);
+        -- registerfile_rdata_rs1, registerfile_rdata_rs2 : in std_logic_vector(31 downto 0);
+        -- registerfile_we : out std_logic;
     
         err : out std_logic
       );
@@ -278,23 +278,23 @@ begin
         inst_width => inst_width, inst_addr => inst_addr, inst_rdata => inst_rdata, inst_re => inst_re, inst_rdy => inst_rdy,
     
         data_width => mem_width, data_addr => mem_addr, data_wdata => mem_wdata,
-        data_rdata => mem_rdata, data_re => mem_re, data_we => mem_we, data_rdy => mem_rdy, data_wack => mem_wack,
+        data_rdata => mem_rdata, data_re => mem_re, data_we => mem_we, data_rdy => mem_rdy, data_wack => mem_wack --,
     
-        -- Register file
-        registerfile_rs1 => registerfile_rs1, registerfile_rs2 => registerfile_rs2, registerfile_rd => registerfile_rd,
-        registerfile_wdata_rd => registerfile_wdata_rd,
-        registerfile_rdata_rs1 => registerfile_rdata_rs1, registerfile_rdata_rs2 => registerfile_rdata_rs2,
-        registerfile_we => registerfile_we
+        -- -- Register file
+        -- registerfile_rs1 => registerfile_rs1, registerfile_rs2 => registerfile_rs2, registerfile_rd => registerfile_rd,
+        -- registerfile_wdata_rd => registerfile_wdata_rd,
+        -- registerfile_rdata_rs1 => registerfile_rdata_rs1, registerfile_rdata_rs2 => registerfile_rdata_rs2,
+        -- registerfile_we => registerfile_we
       );
 
 
-    regfile: registerFile PORT MAP(
-        clk => clk,
-        rs1 => registerfile_rs1, rs2 => registerfile_rs2, rd => registerfile_rd,
-        data_out_rs1 => registerfile_rdata_rs1, data_out_rs2 => registerfile_rdata_rs2,
-        data_in_rd => registerfile_wdata_rd,
-        we => registerfile_we
-      );
+    -- regfile: registerFile PORT MAP(
+    --     clk => clk,
+    --     rs1 => registerfile_rs1, rs2 => registerfile_rs2, rd => registerfile_rd,
+    --     data_out_rs1 => registerfile_rdata_rs1, data_out_rs2 => registerfile_rdata_rs2,
+    --     data_in_rd => registerfile_wdata_rd,
+    --     we => registerfile_we
+    --   );
 
       clk <= CLK100MHZ;
 
