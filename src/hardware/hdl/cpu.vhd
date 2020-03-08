@@ -25,12 +25,12 @@ entity cpu is
     inst_re : out std_logic;
     inst_rdy : in std_logic;
 
-        -- Data memory bus
-        data_width : out std_logic_vector(1 downto 0); -- "00" -> 1 byte, "01" -> 2 bytes, "10" -> 4 bytes, "11" -> invalid / 8 bytes for RV64
-        data_addr, data_wdata : out std_logic_vector(31 downto 0);
-        data_rdata : in std_logic_vector(31 downto 0);
-        data_re, data_we : out std_logic;
-        data_rdy, data_wack : in std_logic;
+    -- Data memory bus
+    data_width : out std_logic_vector(1 downto 0); -- "00" -> 1 byte, "01" -> 2 bytes, "10" -> 4 bytes, "11" -> invalid / 8 bytes for RV64
+    data_addr, data_wdata : out std_logic_vector(31 downto 0);
+    data_rdata : in std_logic_vector(31 downto 0);
+    data_re, data_we : out std_logic;
+    data_rdy, data_wack : in std_logic;
 
     err : out std_logic
   );
@@ -187,6 +187,33 @@ architecture behavioural of cpu is
         case opcode is
             when I_TYPE_LOAD | I_TYPE | U_TYPE_LUI | U_TYPE_AUIPC | J_TYPE_JAL | J_TYPE_JALR | R_TYPE =>
                 if rd = "0000000" then
+                    return '0';
+                end if;
+                return '1';
+            when others =>
+                return '0';
+        end case;
+        return '0';
+    end function;
+
+    impure function do_enqueue (
+        instruction : std_logic_vector(31 downto 0)
+    ) return std_logic is
+        variable funct7 : std_logic_vector(6 downto 0);
+        variable funct3 : std_logic_vector(2 downto 0);
+        variable rs1,rs2,rd : std_logic_vector(4 downto 0);
+        variable opcode : std_logic_vector(6 downto 0);
+    begin
+        funct7 := instruction(31 downto 25);
+        rs2 := instruction(24 downto 20);
+        rs1 := instruction(19 downto 15);
+        funct3 := instruction(14 downto 12);
+        rd := instruction(11 downto 7);
+        opcode := instruction(6 downto 0);
+
+        case opcode is
+            when S_TYPE | I_TYPE_LOAD | I_TYPE | U_TYPE_LUI | U_TYPE_AUIPC | J_TYPE_JAL | J_TYPE_JALR | R_TYPE =>
+                if (rd = "0000000") and (opcode /= S_TYPE) then
                     return '0';
                 end if;
                 return '1';
@@ -675,6 +702,28 @@ signal core_toggle_in, core_toggle_out, core_toggle_out_r, wb_we : std_logic_vec
 
 signal requires_rs1, requires_rs2, do_writeback : std_logic;
 
+
+-- MMU
+
+COMPONENT fifo_generator_0
+  PORT (
+    rst : IN STD_LOGIC;
+    wr_clk : IN STD_LOGIC;
+    rd_clk : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(134 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(134 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
+signal mmu_state, n_mmu_state : mmu_state_t;
+signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_wb_we : std_logic;
+signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
+
 begin
 
 
@@ -721,7 +770,7 @@ begin
 
                     update_rat <= do_writeback;
                     --n_state <= FETCH_INSTRUCTION;
-                    fifo_we(get_unit_selector(inst_rdata)) <= do_writeback;
+                    fifo_we(get_unit_selector(inst_rdata)) <= do_enqueue(inst_rdata);
                 --end if;
             end if;
 
@@ -753,14 +802,14 @@ begin
         end if;
 
 
-        if (register_allocation_table(rs1) = i) then
+        if (rs1 /= 0) and (register_allocation_table(rs1) = i) then
             reg_rs1 <= registers(i);
             if locks(i) /= 0 then
                 rs1_lock_status <= '1';
             end if;
         end if;
 
-        if (register_allocation_table(rs2) = i) then
+        if (rs2 /= 0) and (register_allocation_table(rs2) = i) then
             reg_rs2 <= registers(i);
             if locks(i) /= 0 then
                 rs2_lock_status <= '1';
@@ -820,7 +869,7 @@ begin
     if (rst = '1') then
         core_toggle_in <= (others => '0');
     elsif rising_edge(clk) then
-        for i in 0 to NUM_CORES-1 loop
+        for i in 1 to NUM_CORES-1 loop
             if fifo_we(i) = '1' then
                 if core_toggle_in(i) = core_toggle_out(i) then
                     core_toggle_in(i) <= not core_toggle_in(i);
@@ -832,7 +881,7 @@ end process;
 
 process(rst,clk)--,eu_clk)
 begin
-    for i in 0 to NUM_CORES-1 loop
+    for i in 1 to NUM_CORES-1 loop
         if (rst = '1') then
             core_toggle_out_r <= (others => '0');
             core_toggle_out <= (others => '0');
@@ -847,9 +896,9 @@ begin
     end loop;
 end process;
 
-process(core_toggle_out, core_toggle_out_r, core_toggle_in) --, result_r)
+process(core_toggle_out, core_toggle_out_r, core_toggle_in, mmu_fifo_full) --, result_r) -- all but MMU
 begin
-    for i in 0 to NUM_CORES-1 loop
+    for i in 1 to NUM_CORES-1 loop
         rf_wb_we(i) <= '0';
         if (core_toggle_out(i) /= core_toggle_out_r(i)) and (eu_instruction_valid(i) = '1') then
             rf_wb_we(i) <= '1';
@@ -862,6 +911,8 @@ begin
             fifo_full(i) <= '0';
         end if;
     end loop;
+    fifo_full(0) <= mmu_fifo_full;
+    rf_wb_we(0) <= mmu_wb_we;
 end process;
 
 
@@ -885,15 +936,111 @@ begin
 end process;
 
 -- EU0 - MMU
--- sync_eu0: process(rst,clk)
--- begin
+mmu_fifo_wdata <= rat_index & pc & inst_rdata & reg_rs2 & reg_rs1;
 
--- end process;
+eu_instruction_valid(0) <= '1';
 
--- async_eu0: process
--- begin
---     eu_result(0) <= (others => '0');
--- end process;
+    i_fifo_mmu: fifo_generator_0
+    PORT MAP (
+    rst => rst,
+    wr_clk => clk,
+    rd_clk => clk,
+    din => mmu_fifo_wdata,
+    wr_en => fifo_we(0),
+    rd_en => mmu_fifo_re,
+    dout => mmu_fifo_rdata,
+    full => mmu_fifo_full,
+    empty => mmu_fifo_empty --,
+--        wr_rst_busy => ,
+--        rd_rst_busy => 
+    );
+
+
+sync_eu0: process(rst,clk)
+begin
+    if rst = '1' then
+        mmu_state <= FETCH_FROM_FIFO;
+      elsif rising_edge(clk) then
+        mmu_state <= n_mmu_state;
+      end if;
+end process;
+
+-- to do: wire eu_instruction(0), eu_reg_rs1, eu_reg_rs2 to mmu_fifo_rdata
+--eu_reg_rs1(0) <= mmu_fifo_rdata(31 downto 0);
+--eu_reg_rs2(0) <= mmu_fifo_rdata(63 downto 32);
+--eu_instruction(0) <= mmu_fifo_rdata(95 downto 64);
+--eu_pc(0) <= mmu_fifo_rdata(127 downto 96);
+--eu_rd(0) <= mmu_fifo_rdata(134 downto 128);
+
+async_eu0: process(mmu_state, mmu_fifo_empty, rd, data_wack, data_rdy, data_rdata,mmu_fifo_rdata) --, addr_valid)
+    variable funct7 : std_logic_vector(6 downto 0);
+    variable mmu_funct3 : std_logic_vector(2 downto 0);
+    variable rs1,rs2,rd : std_logic_vector(4 downto 0);
+    variable mmu_opcode : std_logic_vector(6 downto 0);
+    variable imm : std_logic_vector(31 downto 0);
+    variable mmu_instruction : std_logic_vector(31 downto 0);
+
+begin
+    mmu_instruction := mmu_fifo_rdata(95 downto 64);
+    mmu_funct3 := mmu_instruction(14 downto 12);
+    mmu_opcode := mmu_instruction(6 downto 0);
+
+    data_wdata <= mmu_fifo_rdata(63 downto 32);
+    data_addr <= mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
+    data_width <= mmu_funct3(1 downto 0);
+
+
+    n_mmu_state <= mmu_state;
+    mmu_fifo_re <= '0';
+    mmu_wb_we <= '0';
+    data_re <= '0';
+    data_we <= '0';
+    case mmu_state is
+        when FETCH_FROM_FIFO =>
+            if mmu_fifo_empty = '0' then
+                mmu_fifo_re <= '1';
+                n_mmu_state <= EXECUTE;
+            end if;
+        when EXECUTE =>
+            --if addr_valid = '0' then
+            --    n_mmu_state <= FETCH_FROM_FIFO;
+            if mmu_opcode = I_TYPE_LOAD then
+                data_re <= '1';
+                if data_rdy = '1' then
+                    n_mmu_state <= WRITEBACK;
+                end if;
+            else
+                data_we <= '1';
+                if data_wack = '1' then
+                    n_mmu_state <= FETCH_FROM_FIFO;
+                end if;
+            end if;
+        when WRITEBACK =>
+            data_re <= '1';
+            mmu_wb_we <= '1';
+            n_mmu_state <= FETCH_FROM_FIFO;
+        when others =>
+            n_mmu_state <= FETCH_FROM_FIFO;
+    end case;
+
+    wb_data(0) <= data_rdata;
+
+    if(mmu_funct3(2) = '0') then
+        case mmu_funct3(1 downto 0) is
+            when "00" =>
+                wb_data(0)(31 downto 8) <= (others => data_rdata(7));
+
+            when "01" =>
+                wb_data(0)(31 downto 16) <= (others => data_rdata(15));
+
+            when "11" =>
+                --decode_error <= '1';
+
+            when others =>
+
+        end case;
+    end if;
+end process;
 
 -- EU1-7 - regular core
 sync_eu_alu: process(rst,clk)
