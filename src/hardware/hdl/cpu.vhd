@@ -9,7 +9,7 @@ use ieee.std_logic_textio.all; -- for reporting
 entity cpu is
     generic (
         entry_point : std_logic_vector(31 downto 0) := X"80010000";
-        NUM_CORES: integer := 8;
+        NUM_CORES: integer := 7;
         NUM_REGS: integer := 128;
         REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
         FIFO_DEPTH: integer := 1024
@@ -520,13 +520,18 @@ type wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
 
 signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
 signal locks : lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
-signal wb_addr : wb_addr_t(NUM_CORES-1 downto 0) := (others => 0);
 signal wb_data : word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
 signal eu_busy, eu_clk, eu_wb_we : std_logic_vector(NUM_CORES-1 downto 0);
 
 type INT_ARRAY is array (natural range <>) of integer;
-type rat_idx_array_t is array(natural range <>) of integer range 0 to NUM_REGS-1;
-signal eu_rd : rat_idx_array_t(NUM_CORES-1 downto 0);
+type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
+signal wb_addr : rat_idx_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+
+signal eu_rd : rat_idx_t(NUM_CORES-1 downto 0);
+signal rat_idx_addone : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) :=  "0000001";
+
+signal rat_index : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) := (others => '0');
+
 signal eu_new_rs1, eu_new_rs2, eu_last_rs1, eu_last_rs2, eu_result, wb_data_r, eu_reg_rs1, eu_reg_rs2, eu_pc, eu_instruction : word_t(NUM_CORES-1 downto 0);
 signal eu_new_do_writeback, eu_last_do_writeback : std_logic;
 signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
@@ -542,9 +547,7 @@ signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
 
 
 
-type register_allocation_entry_t is array (natural range<>) of integer range NUM_REGS-1 downto 0;
-signal register_allocation_table : register_allocation_entry_t(REG_COUNT-1 downto 0);
-signal rat_index : integer range NUM_REGS-1 downto 0 := 0;
+signal register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0); -- 32 entries containing addresses to 128 registers
 
 signal core_toggle_in, core_toggle_out, core_toggle_out_r, wb_we : std_logic_vector(NUM_CORES-1 downto 0);
 
@@ -575,7 +578,7 @@ begin
         inst_re <= '0';
         err <= '0';
 
-        --update_rat <= '0';
+        update_rat <= '0';
         fifo_we <= (others => '0');
 
         case state is
@@ -593,7 +596,7 @@ begin
                 and (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
                 and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
                 then
-                    --update_rat <= use_rd(instruction);
+                    update_rat <= use_rd(instruction);
                     n_state <= FETCH_INSTRUCTION;
                     fifo_we(get_unit_selector(instruction)) <= use_rd(instruction);
                 -- elsif decode_error(to_integer(unsigned(opcode))) = '1' then
@@ -620,8 +623,8 @@ begin
         reg_rs2 <= (others => '0');
         rs1_lock_status <= '0';
         rs2_lock_status <= '0';
-        rat_index <= 0;
-        register_allocation_table <= (others => 0);
+        rat_index <= (others => '0');
+        register_allocation_table <= (others => (others => '0'));
         state <= FETCH_INSTRUCTION;
         instruction <= (others => '0');
         pc <= entry_point;
@@ -640,9 +643,9 @@ begin
         rs1_lock_status <= '0';
         rs2_lock_status <= '0';
 
-        if use_rd(instruction) = '1' then --update_rat = '1' then
+        if update_rat = '1' then
             register_allocation_table(rd) <= rat_index;
-            rat_index <= rat_index + 1;
+            rat_index <= rat_index + rat_idx_addone;
         end if;
 
         for i in 0 to NUM_REGS-1 loop
@@ -666,15 +669,15 @@ begin
             end if;
 
 
-            if (use_rd(instruction) = '1') --(update_rat = '1') 
-            and (i = rat_index) and (locks(i) = 0) then
+            if (update_rat = '1') 
+            and (i = to_integer(unsigned(rat_index))) and (locks(i) = 0) then
                 --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);  
                 locks(i) <= get_unit_selector(instruction)+1;
             end if;
 
 
             for j in NUM_CORES-1 downto 0 loop
-                if (rf_wb_we(j) = '1') and (i = wb_addr(j)) and (locks(i) = (j+1))  then
+                if (rf_wb_we(j) = '1') and (i = to_integer(unsigned(wb_addr(j)))) and (locks(i) = (j+1))  then
                     locks(i) <= 0;
                     registers(i) <= wb_data(j);
                 end if;
@@ -773,7 +776,7 @@ begin
         for i in 1 to NUM_CORES-1 loop
             eu_reg_rs1(i) <= (others => '0');
             eu_reg_rs2(i) <= (others => '0');
-            eu_rd(i) <= 0;
+            eu_rd(i) <= (others => '1');
             eu_pc(i) <= (others => '0');
             eu_instruction(i) <= (others => '0');
             eu_instruction_valid(i) <= '0';
@@ -800,7 +803,7 @@ begin
 for i in 1 to NUM_CORES-1 loop
         eu_result(i) <= eu_reg_rs1(i)+X"00000001";
         wb_addr(i) <= eu_rd(i);
-    --    eu_result(1) <= decode_alu_instruction (eu_instruction(1), eu_reg_rs1(1), eu_reg_rs2(1), eu_pc(1), opcodes_supported(1));
+        --eu_result(i) <= decode_alu_instruction (eu_instruction(i), eu_reg_rs1(i), eu_reg_rs2(i), eu_pc(i), opcodes_supported(i));
     -- end if;
 end loop;
 end process;
