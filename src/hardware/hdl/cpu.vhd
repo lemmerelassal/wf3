@@ -240,6 +240,21 @@ architecture behavioural of cpu is
         return '0';
     end function;
 
+    impure function get_unit_selector_valid (
+        instruction: std_logic_vector(31 downto 0)--;
+        --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
+    ) return std_logic is
+    begin
+        for i in NUM_CORES-1 downto 0 loop
+            if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
+                if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
+                    return '1';
+                end if;
+            end if;
+        end loop;
+        return '0';
+    end function;
+
     impure function ready_for_dispatch (
         instruction : std_logic_vector(31 downto 0);
         rs1_lock_status, rs2_lock_status : std_logic
@@ -247,8 +262,9 @@ architecture behavioural of cpu is
         variable rs2 : std_logic_vector(4 downto 0);
         variable opcode : std_logic_vector(6 downto 0);
     begin
-        if (((use_rs1(instruction) = '1') and (rs1_lock_status = '1')) or (use_rs1(instruction) = '0'))
-        and (((use_rs2(instruction) = '1') and (rs2_lock_status = '1')) or (use_rs2(instruction) = '0')) then
+        if (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
+        and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
+        and (get_unit_selector_valid(instruction) = '1') then
             return '1';
         end if;
         return '0';
@@ -256,8 +272,7 @@ architecture behavioural of cpu is
 
 
     impure function get_next_pc (
-        instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
-        rs1_lock_status, rs2_lock_status : std_logic
+        instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0)
     ) return std_logic_vector is
         variable funct7 : std_logic_vector(6 downto 0);
         variable funct3 : std_logic_vector(2 downto 0);
@@ -270,10 +285,6 @@ architecture behavioural of cpu is
         funct3 := instruction(14 downto 12);
         rd := instruction(11 downto 7);
         opcode := instruction(6 downto 0);
-        
-        if ready_for_dispatch(instruction, rs1_lock_status, rs2_lock_status) = '0' then
-            return pc;
-        end if;
         
 
         case opcode is
@@ -318,21 +329,6 @@ architecture behavioural of cpu is
         return pc;
     end function;
 
-    impure function get_unit_selector_valid (
-        instruction: std_logic_vector(31 downto 0)--;
-        --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
-    ) return std_logic is
-    begin
-        for i in NUM_CORES-1 downto 0 loop
-            if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
-                if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
-                    return '1';
-                end if;
-            end if;
-        end loop;
-        return '0';
-    end function;
-
     impure function get_unit_selector (
         instruction: std_logic_vector(31 downto 0) --;
         --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
@@ -363,6 +359,132 @@ architecture behavioural of cpu is
         end if;
         return 0; --minidx;
     end function;
+
+    impure function decode_r_type (
+        funct3 : std_logic_vector(2 downto 0);
+        funct7 : std_logic_vector(6 downto 0);
+        reg_rs1, reg_rs2 : std_logic_vector(31 downto 0)
+
+    ) return std_logic_vector is
+    begin
+        case funct3 is
+            when "000" =>
+                case funct7 is
+                    when "0000000" => -- ADD
+                        return reg_rs1 + reg_rs2;
+
+                    when "0100000" => -- SUB
+                        return reg_rs1 - reg_rs2;
+
+                    when others =>
+                        return (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+                end case;
+
+            when "001" => -- SLL
+                return  DoShift(reg_rs1, to_integer(unsigned(reg_rs2(4 downto 0))), false, true);
+                
+            when "010" => -- SLT
+                if signed(reg_rs1) < signed(reg_rs2) then
+                    return X"00000001";
+                else
+                    return (others => '0');
+                end if;
+
+            when "011" => -- SLTU
+                if unsigned(reg_rs1) < unsigned(reg_rs2) then
+                    return X"00000001";
+                else
+                    return (others => '0');
+                end if;
+
+            when "100" => -- XOR
+                return reg_rs1 xor reg_rs2;
+
+            when "101" =>        
+                case funct7 is
+                    when "0000000" => -- SRL        
+                        return  DoShift(reg_rs1, to_integer(unsigned(reg_rs2(4 downto 0))), false, false);
+
+                    when "0100000" => -- SRA
+                        return  DoShift(reg_rs1, to_integer(unsigned(reg_rs2(4 downto 0))), true, false);
+
+                    when others =>
+                        return (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+                end case;
+
+            when "110" => -- OR
+                return reg_rs1 or reg_rs2;
+
+            when "111" => -- AND
+                return reg_rs1 and reg_rs2;
+            when others =>
+                return (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+        end case;
+        return (others => '0');
+    end function;
+
+
+    impure function decode_i_type (
+        funct3 : std_logic_vector(2 downto 0);
+        funct7 : std_logic_vector(6 downto 0);
+        reg_rs1, imm : std_logic_vector(31 downto 0)
+
+    ) return std_logic_vector is
+    begin
+    case funct3 is
+        when "000" => -- ADDI
+            return reg_rs1 + imm;
+
+        when "001" =>
+            case funct7 is
+                when "0000000" => -- SLLI
+                    return  DoShift(reg_rs1, to_integer(unsigned(imm(4 downto 0))), false, true);
+
+                when others =>
+                    return (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+            end case;
+        when "010" => -- SLTI
+            if signed(reg_rs1) < signed(imm) then
+                return X"00000001";
+            else
+                return (others => '0');
+            end if;
+
+        when "011" => -- SLTIU
+            if unsigned(reg_rs1) < unsigned(imm) then
+                return X"00000001";
+            else
+                return (others => '0');
+            end if;
+
+        when "100" => -- XORI
+            return reg_rs1 xor imm;
+
+        when "101" =>
+            case funct7 is
+                when "0000000" => -- SRLI
+                    return  DoShift(reg_rs1, to_integer(unsigned(imm(4 downto 0))), false, false);
+
+                when "0100000" => -- SRAI
+                    return  DoShift(reg_rs1, to_integer(unsigned(imm(4 downto 0))), true, false);
+
+                when others =>
+                    return (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+            end case;
+        when "110" => -- ORI
+            return reg_rs1 or imm;
+
+        when "111" => -- ANDI
+            return reg_rs1 and imm;
+
+        when others =>
+            return (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+
+    end case;
+    return (others => '0');
+end function;
+
+
 
     impure function decode_alu_instruction (
         instruction, reg_rs1, reg_rs2, pc: std_logic_vector(31 downto 0);
@@ -551,26 +673,27 @@ signal register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0); -- 32 entrie
 
 signal core_toggle_in, core_toggle_out, core_toggle_out_r, wb_we : std_logic_vector(NUM_CORES-1 downto 0);
 
-signal requires_rs1, requires_rs2 : std_logic;
+signal requires_rs1, requires_rs2, do_writeback : std_logic;
 
 begin
 
 
-    requires_rs1 <= use_rs1(instruction);
-    requires_rs2 <= use_rs2(instruction);
+    requires_rs1 <= use_rs1(inst_rdata);
+    requires_rs2 <= use_rs2(inst_rdata);
+    do_writeback <= use_rd(inst_rdata);
 
     i_inst_addr <= pc;
     inst_addr <= i_inst_addr;
     
-    rs2 <= to_integer(unsigned(instruction(24 downto 20)));
-    rs1 <= to_integer(unsigned(instruction(19 downto 15)));
-    rd <= to_integer(unsigned(instruction(11 downto 7)));
-    opcode <= instruction(6 downto 0);
+    rs2 <= to_integer(unsigned(inst_rdata(24 downto 20)));
+    rs1 <= to_integer(unsigned(inst_rdata(19 downto 15)));
+    rd <= to_integer(unsigned(inst_rdata(11 downto 7)));
+    opcode <= inst_rdata(6 downto 0);
 
     inst_width <= "10";
 
 
-    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2)
+    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2, inst_rdata)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -590,18 +713,17 @@ begin
                 end if;
             
             when EXECUTE =>
-                n_pc <= get_next_pc(instruction, pc, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status);
 
-                if (get_unit_selector_valid(instruction) = '1')
-                and (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
-                and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
-                then
-                    update_rat <= use_rd(instruction);
-                    n_state <= FETCH_INSTRUCTION;
-                    fifo_we(get_unit_selector(instruction)) <= use_rd(instruction);
-                -- elsif decode_error(to_integer(unsigned(opcode))) = '1' then
-                --     n_state <= PANIC;
-                end if;
+                
+            if ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1' then
+                --if (get_unit_selector_valid(inst_rdata) = '1') then
+                    n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2);
+
+                    update_rat <= do_writeback;
+                    --n_state <= FETCH_INSTRUCTION;
+                    fifo_we(get_unit_selector(inst_rdata)) <= do_writeback;
+                --end if;
+            end if;
 
             when PANIC =>
                 err <= '1';
@@ -613,16 +735,44 @@ begin
 -- internal registerfile
 
 
+process(rs1, rs2, register_allocation_table, locks)
+begin
+    
+    rs1_lock_status <= '0';
+    rs2_lock_status <= '0';
+    
+    reg_rs1 <= (others => '0');
+    reg_rs2 <= (others => '0');
+
+    awaiting_writeback <= '0';
+
+
+    for i in 0 to NUM_REGS-1 loop
+        if locks(i) /= 0 then
+            awaiting_writeback <= '1';
+        end if;
+
+
+        if (register_allocation_table(rs1) = i) then
+            reg_rs1 <= registers(i);
+            if locks(i) /= 0 then
+                rs1_lock_status <= '1';
+            end if;
+        end if;
+
+        if (register_allocation_table(rs2) = i) then
+            reg_rs2 <= registers(i);
+            if locks(i) /= 0 then
+                rs2_lock_status <= '1';
+            end if;
+        end if;
+    end loop;
+end process;
+
 process(rst, clk)--, use_rd(instruction) = '1' then --update_rat)
 begin
     if rst = '1' then
         registers <= (others => (others => '0'));
-        locks <= (others => 0);
-
-        reg_rs1 <= (others => '0');
-        reg_rs2 <= (others => '0');
-        rs1_lock_status <= '0';
-        rs2_lock_status <= '0';
         rat_index <= (others => '0');
         register_allocation_table <= (others => (others => '0'));
         state <= FETCH_INSTRUCTION;
@@ -637,11 +787,6 @@ begin
 
         state <= n_state;
 
-        reg_rs1 <= (others => '0');
-        reg_rs2 <= (others => '0');
-        awaiting_writeback <= '0';
-        rs1_lock_status <= '0';
-        rs2_lock_status <= '0';
 
         if update_rat = '1' then
             register_allocation_table(rd) <= rat_index;
@@ -649,30 +794,11 @@ begin
         end if;
 
         for i in 0 to NUM_REGS-1 loop
-            if locks(i) /= 0 then
-                awaiting_writeback <= '1';
-            end if;
-
-
-            if (register_allocation_table(rs1) = i) then
-                reg_rs1 <= registers(i);
-                if locks(i) /= 0 then
-                    rs1_lock_status <= '1';
-                end if;
-            end if;
-
-            if (register_allocation_table(rs2) = i) then
-                reg_rs2 <= registers(i);
-                if locks(i) /= 0 then
-                    rs2_lock_status <= '1';
-                end if;
-            end if;
-
 
             if (update_rat = '1') 
             and (i = to_integer(unsigned(rat_index))) and (locks(i) = 0) then
                 --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);  
-                locks(i) <= get_unit_selector(instruction)+1;
+                locks(i) <= get_unit_selector(inst_rdata)+1;
             end if;
 
 
@@ -788,7 +914,7 @@ begin
                 eu_reg_rs2(i) <= reg_rs2;
                 eu_rd(i) <= rat_index;
                 eu_pc(i) <= pc;
-                eu_instruction(i) <= instruction;
+                eu_instruction(i) <= inst_rdata;
                 eu_instruction_valid(i) <= '1';
             end if;
         end loop;
@@ -796,16 +922,157 @@ begin
 end process;
 
 async_eu_alu: process(rst,clk) -- should be eu_clk
+    variable funct7 : std_logic_vector(6 downto 0);
+    variable funct3 : std_logic_vector(2 downto 0);
+    variable rs1,rs2,rd : std_logic_vector(4 downto 0);
+    variable opcode : std_logic_vector(6 downto 0);
+    variable imm : std_logic_vector(31 downto 0);
 begin
-    -- if rst = '1' then
-    --     eu_result(1) <= (others => '0');
-    -- elsif rising_edge(clk) then
-for i in 1 to NUM_CORES-1 loop
-        eu_result(i) <= eu_reg_rs1(i)+X"00000001";
-        wb_addr(i) <= eu_rd(i);
-        --eu_result(i) <= decode_alu_instruction (eu_instruction(i), eu_reg_rs1(i), eu_reg_rs2(i), eu_pc(i), opcodes_supported(i));
-    -- end if;
-end loop;
+
+
+
+        -- if rst = '1' then
+        --     eu_result(1) <= (others => '0');
+        -- elsif rising_edge(clk) then
+
+    for i in 1 to NUM_CORES-1 loop
+
+        funct7 := eu_instruction(i)(31 downto 25);
+        rs2 := eu_instruction(i)(24 downto 20);
+        rs1 := eu_instruction(i)(19 downto 15);
+        funct3 := eu_instruction(i)(14 downto 12);
+        rd := eu_instruction(i)(11 downto 7);
+        opcode := eu_instruction(i)(6 downto 0);
+        imm := decode_imm(eu_instruction(i));
+
+            eu_result(i) <= eu_reg_rs1(i)+X"00000001";
+            wb_addr(i) <= eu_rd(i);
+
+            case opcode is
+                when R_TYPE =>
+                --     eu_result(i) <= decode_r_type(funct3, funct7, eu_reg_rs1(i), eu_reg_rs2(i));
+                case funct3 is
+                    when "000" =>
+                        case funct7 is
+                            when "0000000" => -- ADD
+                                eu_result(i) <= eu_reg_rs1(i) + eu_reg_rs2(i);
+        
+                            when "0100000" => -- SUB
+                                eu_result(i) <= eu_reg_rs1(i) - eu_reg_rs2(i);
+        
+                            when others =>
+                                eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+                        end case;
+        
+                    when "001" => -- SLL
+                        eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(eu_reg_rs2(i)(4 downto 0))), false, true);
+                        
+                    when "010" => -- SLT
+                        if signed(eu_reg_rs1(i)) < signed(eu_reg_rs2(i)) then
+                            eu_result(i) <= X"00000001";
+                        else
+                            eu_result(i) <= (others => '0');
+                        end if;
+        
+                    when "011" => -- SLTU
+                        if unsigned(eu_reg_rs1(i)) < unsigned(eu_reg_rs2(i)) then
+                            eu_result(i) <= X"00000001";
+                        else
+                            eu_result(i) <= (others => '0');
+                        end if;
+        
+                    when "100" => -- XOR
+                        eu_result(i) <= eu_reg_rs1(i) xor eu_reg_rs2(i);
+        
+                    when "101" =>        
+                        case funct7 is
+                            when "0000000" => -- SRL        
+                                eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(eu_reg_rs2(i)(4 downto 0))), false, false);
+        
+                            when "0100000" => -- SRA
+                                eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(eu_reg_rs2(i)(4 downto 0))), true, false);
+        
+                            when others =>
+                                eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+                        end case;
+        
+                    when "110" => -- OR
+                        eu_result(i) <= eu_reg_rs1(i) or eu_reg_rs2(i);
+        
+                    when "111" => -- AND
+                        eu_result(i) <= eu_reg_rs1(i) and eu_reg_rs2(i);
+                    when others =>
+                        eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+                end case;
+                when I_TYPE =>
+                    --eu_result(i) <= decode_i_type(funct3, funct7, eu_reg_rs1(i), decode_imm(eu_instruction(i)));
+                    case funct3 is
+                        when "000" => -- ADDI
+                            eu_result(i) <= eu_reg_rs1(i) + imm;
+                
+                        when "001" =>
+                            case funct7 is
+                                when "0000000" => -- SLLI
+                                    eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(imm(4 downto 0))), false, true);
+                
+                                when others =>
+                                    eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+                            end case;
+                        when "010" => -- SLTI
+                            if signed(eu_reg_rs1(i)) < signed(imm) then
+                                eu_result(i) <= X"00000001";
+                            else
+                                eu_result(i) <= (others => '0');
+                            end if;
+                
+                        when "011" => -- SLTIU
+                            if unsigned(eu_reg_rs1(i)) < unsigned(imm) then
+                                eu_result(i) <= X"00000001";
+                            else
+                                eu_result(i) <= (others => '0');
+                            end if;
+                
+                        when "100" => -- XORI
+                            eu_result(i) <= eu_reg_rs1(i) xor imm;
+                
+                        when "101" =>
+                            case funct7 is
+                                when "0000000" => -- SRLI
+                                    eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(imm(4 downto 0))), false, false);
+                
+                                when "0100000" => -- SRAI
+                                    eu_result(i) <=  DoShift(eu_reg_rs1(i), to_integer(unsigned(imm(4 downto 0))), true, false);
+                
+                                when others =>
+                                    eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+                            end case;
+                        when "110" => -- ORI
+                            eu_result(i) <= eu_reg_rs1(i) or imm;
+                
+                        when "111" => -- ANDI
+                            eu_result(i) <= eu_reg_rs1(i) and imm;
+                
+                        when others =>
+                            eu_result(i) <= (others => '0'); -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+                
+                    end case;
+
+                when U_TYPE_LUI =>
+                    eu_result(i) <= decode_imm(eu_instruction(i));
+    
+                when U_TYPE_AUIPC =>
+                    eu_result(i) <= decode_imm(eu_instruction(i)) + eu_pc(i);
+    
+                when J_TYPE_JAL | J_TYPE_JALR =>
+                    eu_result(i) <= eu_pc(i) + X"00000004";
+                when others =>
+                    eu_result(i) <= (others => '0');
+            end case;
+
+
+            --eu_result(i) <= decode_alu_instruction (eu_instruction(i), eu_reg_rs1(i), eu_reg_rs2(i), eu_pc(i), opcodes_supported(i));
+        -- end if;
+    end loop;
 end process;
 
 
