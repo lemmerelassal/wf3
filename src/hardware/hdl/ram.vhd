@@ -129,8 +129,8 @@ begin
 
         case state is
             when IDLE =>
-                mem_wack <= 'Z';
-                mem_rdy <= 'Z';
+                mem_wack <= '0';
+                mem_rdy <= '0';
                 if (mem_we = '1' or mem_re = '1') and (i_address_valid = '1') then
                     mem_wack <= '0';
                     mem_rdy <= '0';
@@ -221,7 +221,7 @@ begin
         end if;
     end process;
 
-mem_rdata <= i_rdata when i_address_valid = '1' else (others => 'Z');
+mem_rdata <= i_rdata; -- when i_address_valid = '1' else (others => 'Z');
 address_valid <= i_address_valid;
 
 end Behavioral;

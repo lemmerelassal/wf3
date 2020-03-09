@@ -61,7 +61,7 @@ architecture behavioural of cpu is
     signal instruction, n_instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
 
     signal rs1_lock_status, rs2_lock_status, update_rat : std_logic;
-    signal pc, n_pc : std_logic_vector(31 downto 0);
+    signal pc, n_pc, i_n_pc : std_logic_vector(31 downto 0);
     signal rs1, rs2, rd : integer range 0 to REG_COUNT-1;
     signal funct3 : std_logic_vector(2 downto 0);
 
@@ -271,14 +271,21 @@ architecture behavioural of cpu is
         instruction: std_logic_vector(31 downto 0)--;
         --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
     ) return std_logic is
+        variable opcode : std_logic_vector(6 downto 0);
     begin
-        for i in NUM_CORES-1 downto 0 loop
-            if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
-                if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
-                    return '1';
+        opcode := instruction(6 downto 0);
+
+        if opcode = B_TYPE then
+            return '1';
+        else
+            for i in NUM_CORES-1 downto 0 loop
+                if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
+                    if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
+                        return '1';
+                    end if;
                 end if;
-            end if;
-        end loop;
+            end loop;
+        end if;
         return '0';
     end function;
 
@@ -326,32 +333,44 @@ architecture behavioural of cpu is
                     when "000" => -- BEQ
                         if signed(reg_rs1) = signed(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when "001" => -- BNE
                         if signed(reg_rs1) /= signed(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when "100" => -- BLT
                         if signed(reg_rs1) < signed(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when "101" => -- BGE
                         if signed(reg_rs1) >= signed(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when "110" => -- BLTU
                         if unsigned(reg_rs1) < unsigned(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when "111" => -- BGEU
                         if unsigned(reg_rs1) >= unsigned(reg_rs2) then
                             return pc + decode_imm(instruction);
+                        else
+                            return pc + X"00000004";
                         end if;
                     when others =>
-                        return pc; -- error
+                        return entry_point; -- error
                 end case;
             when others =>
-                return pc; -- error
+                return entry_point; -- error
         end case;
         return pc;
     end function;
@@ -724,9 +743,16 @@ signal mmu_state, n_mmu_state : mmu_state_t;
 signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_wb_we : std_logic;
 signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
 
+signal rdy_for_dispatch, unit_selector_valid : std_logic;
+
+signal mmu_instruction, mmu_pc : std_logic_vector(31 downto 0);
+signal mmu_opcode : std_logic_vector(6 downto 0);
+signal mmu_funct3 : std_logic_vector(2 downto 0);
+
+
 begin
-
-
+    unit_selector_valid <= get_unit_selector_valid(inst_rdata);
+    rdy_for_dispatch <=  ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status);
     requires_rs1 <= use_rs1(inst_rdata);
     requires_rs2 <= use_rs2(inst_rdata);
     do_writeback <= use_rd(inst_rdata);
@@ -742,7 +768,7 @@ begin
     inst_width <= "10";
 
 
-    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2, inst_rdata)
+    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2, inst_rdata, i_n_pc, do_writeback)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -766,7 +792,11 @@ begin
                 
             if ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1' then
                 --if (get_unit_selector_valid(inst_rdata) = '1') then
-                    n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2);
+                    n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2); --i_n_pc; 
+
+                    -- if do_writeback = '1' then
+                    --     n_rat_index <= rat_index + rat_idx_addone;
+                    -- end if;
 
                     update_rat <= do_writeback;
                     --n_state <= FETCH_INSTRUCTION;
@@ -781,7 +811,52 @@ begin
         end case;
     end process;
 
--- internal registerfile
+
+
+    process(opcode, pc, instruction, reg_rs1, reg_rs2)
+    begin
+
+        case opcode is
+            when S_TYPE | I_TYPE_LOAD | U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
+                i_n_pc <= pc + X"00000004";
+            when J_TYPE_JAL =>
+                i_n_pc <= pc + decode_imm(instruction);
+            when J_TYPE_JALR =>
+                i_n_pc <= (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
+            when B_TYPE =>
+                case funct3 is
+                    when "000" => -- BEQ
+                        if signed(reg_rs1) = signed(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when "001" => -- BNE
+                        if signed(reg_rs1) /= signed(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when "100" => -- BLT
+                        if signed(reg_rs1) < signed(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when "101" => -- BGE
+                        if signed(reg_rs1) >= signed(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when "110" => -- BLTU
+                        if unsigned(reg_rs1) < unsigned(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when "111" => -- BGEU
+                        if unsigned(reg_rs1) >= unsigned(reg_rs2) then
+                            i_n_pc <= pc + decode_imm(instruction);
+                        end if;
+                    when others =>
+                        i_n_pc <= pc; -- error
+                end case;
+            when others =>
+                i_n_pc <= pc; -- error
+        end case;
+        
+    end process;
 
 
 process(rs1, rs2, register_allocation_table, locks)
@@ -841,6 +916,7 @@ begin
             register_allocation_table(rd) <= rat_index;
             rat_index <= rat_index + rat_idx_addone;
         end if;
+        --rat_index <= n_rat_index;
 
         for i in 0 to NUM_REGS-1 loop
 
@@ -896,7 +972,7 @@ begin
     end loop;
 end process;
 
-process(core_toggle_out, core_toggle_out_r, core_toggle_in, mmu_fifo_full) --, result_r) -- all but MMU
+process(core_toggle_out, core_toggle_out_r, core_toggle_in, mmu_fifo_full, mmu_wb_we) --, result_r) -- all but MMU
 begin
     for i in 1 to NUM_CORES-1 loop
         rf_wb_we(i) <= '0';
@@ -972,22 +1048,17 @@ end process;
 --eu_pc(0) <= mmu_fifo_rdata(127 downto 96);
 --eu_rd(0) <= mmu_fifo_rdata(134 downto 128);
 
-async_eu0: process(mmu_state, mmu_fifo_empty, rd, data_wack, data_rdy, data_rdata,mmu_fifo_rdata) --, addr_valid)
-    variable funct7 : std_logic_vector(6 downto 0);
-    variable mmu_funct3 : std_logic_vector(2 downto 0);
-    variable rs1,rs2,rd : std_logic_vector(4 downto 0);
-    variable mmu_opcode : std_logic_vector(6 downto 0);
-    variable imm : std_logic_vector(31 downto 0);
-    variable mmu_instruction : std_logic_vector(31 downto 0);
+mmu_pc <= mmu_fifo_rdata(127 downto 96);
+mmu_instruction <= mmu_fifo_rdata(95 downto 64);
+mmu_opcode <= mmu_instruction(6 downto 0);
+data_wdata <= mmu_fifo_rdata(63 downto 32);
+data_addr <= mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
+data_width <= mmu_funct3(1 downto 0);
+mmu_funct3 <= mmu_instruction(14 downto 12);
 
+async_eu0: process(mmu_state, mmu_fifo_empty, data_wack, data_rdy, data_rdata, mmu_opcode) --, addr_valid)
 begin
-    mmu_instruction := mmu_fifo_rdata(95 downto 64);
-    mmu_funct3 := mmu_instruction(14 downto 12);
-    mmu_opcode := mmu_instruction(6 downto 0);
 
-    data_wdata <= mmu_fifo_rdata(63 downto 32);
-    data_addr <= mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
-    data_width <= mmu_funct3(1 downto 0);
 
 
     n_mmu_state <= mmu_state;
@@ -1076,6 +1147,7 @@ async_eu_alu: process(rst,clk) -- should be eu_clk
     variable imm : std_logic_vector(31 downto 0);
 begin
 
+    wb_addr(0) <= mmu_fifo_rdata(134 downto 128);
 
 
         -- if rst = '1' then
