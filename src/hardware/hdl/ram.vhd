@@ -125,7 +125,6 @@ begin
         blockram_wdata <= (others => '0');
         blockram_we <= '0';
         blockram_re <= '0';
-        n_rdata <= i_rdata;
 
         case state is
             when IDLE =>

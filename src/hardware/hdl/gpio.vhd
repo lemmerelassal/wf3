@@ -54,9 +54,9 @@ begin
       mem_rdata <= gpio;
     when others =>
       address_valid <= '0';
-      mem_rdy <= 'Z';
-      mem_wack <= 'Z';
-      mem_rdata <= (others => 'Z');
+      mem_rdy <= '0';
+      mem_wack <= '0';
+      mem_rdata <= (others => '0');
   end case;
 end process;
 

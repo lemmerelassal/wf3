@@ -9,7 +9,7 @@ use ieee.std_logic_textio.all; -- for reporting
 entity cpu is
     generic (
         entry_point : std_logic_vector(31 downto 0) := X"80010000";
-        NUM_CORES: integer := 7;
+        NUM_CORES: integer := 5;
         NUM_REGS: integer := 128;
         REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
         FIFO_DEPTH: integer := 1024
@@ -714,6 +714,7 @@ signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
 --  eu_instruction_input(to_integer(unsigned(opcode))) <= rat_index & rf_rdata_rs1 & rf_rdata_rs2 & pc & instruction;
 
 
+signal translated_rs1, translated_rs2 : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
 
 signal register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0); -- 32 entries containing addresses to 128 registers
 
@@ -745,12 +746,43 @@ signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
 
 signal rdy_for_dispatch, unit_selector_valid : std_logic;
 
-signal mmu_instruction, mmu_pc : std_logic_vector(31 downto 0);
+signal mmu_instruction, mmu_pc, imm_mmu : std_logic_vector(31 downto 0);
 signal mmu_opcode : std_logic_vector(6 downto 0);
 signal mmu_funct3 : std_logic_vector(2 downto 0);
 
 
+COMPONENT rat_index_fifo
+  PORT (
+    clk : IN STD_LOGIC;
+    rst : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(6 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(6 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+signal rat_index_fifo_din, rat_index_fifo_dout : std_logic_vector(6 downto 0);
+signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty, rat_index_fifo_initialized : std_logic;
+
+signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
+
 begin
+    i_rat_index_fifo : rat_index_fifo
+    PORT MAP (
+      clk => clk,
+      rst => rst,
+      din => rat_index_fifo_din,
+      wr_en => rat_index_fifo_wr_en,
+      rd_en => rat_index_fifo_rd_en,
+      dout => rat_index_fifo_dout,
+      full => rat_index_fifo_full,
+      empty => rat_index_fifo_empty
+    );
+
+
     unit_selector_valid <= get_unit_selector_valid(inst_rdata);
     rdy_for_dispatch <=  ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status);
     requires_rs1 <= use_rs1(inst_rdata);
@@ -768,7 +800,7 @@ begin
     inst_width <= "10";
 
 
-    fsm: process(state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2, inst_rdata, i_n_pc, do_writeback)
+    fsm: process(rat_index_fifo_initialized, rat_index_fifo_dout,state, pc, inst_rdy, opcode, rs1_lock_status, rs2_lock_status, instruction, reg_rs1,reg_rs2, inst_rdata, i_n_pc, do_writeback, locks)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -789,19 +821,23 @@ begin
             
             when EXECUTE =>
 
-                
-            if ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1' then
-                --if (get_unit_selector_valid(inst_rdata) = '1') then
-                    n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2); --i_n_pc; 
+            if rat_index_fifo_initialized = '1' then 
+                --if (locks(to_integer(unsigned(rat_index_fifo_dout))) = 0) then
+                if (locks(to_integer(unsigned(register_allocation_table(rd)))) = 0) then
+                    if ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1' then
+                        --if (get_unit_selector_valid(inst_rdata) = '1') then
+                            n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2); --i_n_pc; 
 
-                    -- if do_writeback = '1' then
-                    --     n_rat_index <= rat_index + rat_idx_addone;
-                    -- end if;
+                            -- if do_writeback = '1' then
+                            --     n_rat_index <= rat_index + rat_idx_addone;
+                            -- end if;
 
-                    update_rat <= do_writeback;
-                    --n_state <= FETCH_INSTRUCTION;
-                    fifo_we(get_unit_selector(inst_rdata)) <= do_enqueue(inst_rdata);
-                --end if;
+                            update_rat <= do_writeback;
+                            --n_state <= FETCH_INSTRUCTION;
+                            fifo_we(get_unit_selector(inst_rdata)) <= do_enqueue(inst_rdata);
+                        --end if;
+                    end if;
+                end if;
             end if;
 
             when PANIC =>
@@ -811,57 +847,17 @@ begin
         end case;
     end process;
 
-
-
-    process(opcode, pc, instruction, reg_rs1, reg_rs2)
-    begin
-
-        case opcode is
-            when S_TYPE | I_TYPE_LOAD | U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
-                i_n_pc <= pc + X"00000004";
-            when J_TYPE_JAL =>
-                i_n_pc <= pc + decode_imm(instruction);
-            when J_TYPE_JALR =>
-                i_n_pc <= (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
-            when B_TYPE =>
-                case funct3 is
-                    when "000" => -- BEQ
-                        if signed(reg_rs1) = signed(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when "001" => -- BNE
-                        if signed(reg_rs1) /= signed(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when "100" => -- BLT
-                        if signed(reg_rs1) < signed(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when "101" => -- BGE
-                        if signed(reg_rs1) >= signed(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when "110" => -- BLTU
-                        if unsigned(reg_rs1) < unsigned(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when "111" => -- BGEU
-                        if unsigned(reg_rs1) >= unsigned(reg_rs2) then
-                            i_n_pc <= pc + decode_imm(instruction);
-                        end if;
-                    when others =>
-                        i_n_pc <= pc; -- error
-                end case;
-            when others =>
-                i_n_pc <= pc; -- error
-        end case;
-        
-    end process;
-
-
-process(rs1, rs2, register_allocation_table, locks)
-begin
     
+
+
+
+
+    translated_rs1 <= register_allocation_table(rs1);
+    translated_rs2 <= register_allocation_table(rs2);
+
+process(rs1, rs2, register_allocation_table, locks, rat_index_state, update_rat, register_allocation_table,rat_index_fifo_full)
+begin
+
     rs1_lock_status <= '0';
     rs2_lock_status <= '0';
     
@@ -870,6 +866,30 @@ begin
 
     awaiting_writeback <= '0';
 
+    n_rat_index_state <= rat_index_state;
+    rat_index_fifo_initialized <= '0';
+    rat_index_fifo_rd_en <= '0';
+    rat_index_fifo_wr_en <= '0';
+
+    case to_integer(unsigned(rat_index_state)) is
+        when 0 to 127 =>
+            rat_index_fifo_din <= rat_index_state(6 downto 0);
+
+            if rat_index_fifo_full = '0' then
+                rat_index_fifo_wr_en <= '1';
+                n_rat_index_state <= rat_index_state + X"01";
+            end if;
+        when 128 =>
+            rat_index_fifo_rd_en <= '1';
+            n_rat_index_state <= X"81";
+        when others =>
+            rat_index_fifo_din <= register_allocation_table(rd);
+            rat_index_fifo_initialized <= '1';
+            rat_index_fifo_rd_en <= update_rat;
+            if register_allocation_table(rd) /= 0 then
+                rat_index_fifo_wr_en <= update_rat;
+            end if;
+    end case;
 
     for i in 0 to NUM_REGS-1 loop
         if locks(i) /= 0 then
@@ -902,7 +922,10 @@ begin
         state <= FETCH_INSTRUCTION;
         instruction <= (others => '0');
         pc <= entry_point;
+        rat_index_state <= (others => '0');
     elsif rising_edge(clk) then
+
+        rat_index_state <= n_rat_index_state;
 
         pc <= n_pc;
         if set_instruction = '1' then
@@ -914,7 +937,7 @@ begin
 
         if update_rat = '1' then
             register_allocation_table(rd) <= rat_index;
-            rat_index <= rat_index + rat_idx_addone;
+            rat_index <= rat_index_fifo_dout; --rat_index + rat_idx_addone;
         end if;
         --rat_index <= n_rat_index;
 
@@ -927,13 +950,17 @@ begin
             end if;
 
 
-            for j in NUM_CORES-1 downto 0 loop
+            for j in NUM_CORES-1 downto 1 loop
                 if (rf_wb_we(j) = '1') and (i = to_integer(unsigned(wb_addr(j)))) and (locks(i) = (j+1))  then
                     locks(i) <= 0;
                     registers(i) <= wb_data(j);
                 end if;
             end loop;
 
+            if (mmu_wb_we = '1') and (i = to_integer(unsigned(mmu_fifo_rdata(134 downto 128)))) and (locks(i) = 1)  then
+                locks(i) <= 0;
+                registers(i) <= data_rdata;
+            end if;
 
         end loop;
 
@@ -1055,6 +1082,8 @@ data_wdata <= mmu_fifo_rdata(63 downto 32);
 data_addr <= mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
 data_width <= mmu_funct3(1 downto 0);
 mmu_funct3 <= mmu_instruction(14 downto 12);
+
+imm_mmu <= decode_imm(mmu_instruction);
 
 async_eu0: process(mmu_state, mmu_fifo_empty, data_wack, data_rdy, data_rdata, mmu_opcode) --, addr_valid)
 begin
