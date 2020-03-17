@@ -36,7 +36,7 @@ architecture behavioural of main is
 
 
       component cpu PORT (
-        rst, clk : in std_logic;
+        rst, clk, slow_clk : in std_logic;
 
         -- Instruction memory bus
         inst_width : out std_logic_vector(1 downto 0); -- "00" -> 1 byte, "01" -> 2 bytes, "10" -> 4 bytes, "11" -> invalid / 8 bytes for RV64
@@ -195,13 +195,53 @@ component ila_1 PORT (
   );
   end component;
 
+
+  signal slow_clk : std_logic;
+
+  
+signal half_clk, quarter_clk, eighth_clk : std_logic;
+signal clk_counter : std_logic_vector(6 downto 0);
+
+
+component clk_wiz_0 PORT
+(
+  CLK100MHZ, reset : in std_logic;
+ clk_out1, locked : out std_logic
+ );
+end component;
+
+signal pll_locked : std_logic;
+
 begin
+
+  process(rst, clk)
+begin
+    if rst = '1' then
+        clk_counter <= "0000000";
+    elsif rising_edge(clk) then
+        clk_counter <= clk_counter + "0000001";
+    end if;
+end process;
+
+half_clk <= '1' when clk_counter(1 downto 0) >= "10" else '0';
+quarter_clk <=  '1' when clk_counter(2 downto 0) >= "100" else '0';
+eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
+
+
+--slow_clk <= eighth_clk;
 
 
   --clk <= CLK100MHZ;
   rst <= btn(0) or btn(1) or btn(2) or btn(3);
 
   inst_rdy <= '1';
+
+  i_clk_wiz_0: clk_wiz_0 PORT MAP
+(
+  CLK100MHZ => clk, reset => rst,
+  clk_out1 => slow_clk, 
+  locked => pll_locked
+ );
 
     i_gpio : gpio PORT MAP (
     rst => rst, clk => clk,
@@ -272,7 +312,7 @@ begin
       );
 
     i_cpu: cpu PORT MAP (
-        rst => rst, clk => clk,
+        rst => not pll_locked, clk => clk, slow_clk => slow_clk,
     
         -- Instruction memory bus
         inst_width => inst_width, inst_addr => inst_addr, inst_rdata => inst_rdata, inst_re => inst_re, inst_rdy => inst_rdy,

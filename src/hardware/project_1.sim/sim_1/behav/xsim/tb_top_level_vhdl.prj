@@ -1,0 +1,25 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../hdl/cpu.vhd" \
+"../../../../hdl/gpio.vhd" \
+"../../../../../../../H13D/hdl/mylibrary.vhd" \
+"../../../../hdl/ram.vhd" \
+"../../../../hdl/registerfile.vhd" \
+"../../../../hdl/rom.vhd" \
+"../../../../hdl/spimaster.vhd" \
+"../../../../hdl/timebase.vhd" \
+"../../../../hdl/uart.vhd" \
+"../../../../hdl/main.vhd" \
+"../../../../hdl/i2cmaster.vhd" \
+"../../../../hdl/fifo.vhd" \
+"../../../../hdl/eudummy.vhd" \
+"../../../../hdl/tb_ram.vhd" \
+"../../../../hdl/tb_i2cmaster.vhd" \
+"../../../../hdl/tb_spimaster.vhd" \
+"../../../../hdl/tb_uart.vhd" \
+"../../../../hdl/tb_top_level.vhd" \
+"../../../../hdl/tb_fifo.vhd" \
+"../../../../hdl/tb_eudummy.vhd" \
+
+# Do not sort compile order
+nosort

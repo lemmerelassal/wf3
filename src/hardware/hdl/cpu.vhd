@@ -9,14 +9,14 @@ use ieee.std_logic_textio.all; -- for reporting
 entity cpu is
     generic (
         entry_point : std_logic_vector(31 downto 0) := X"80010000";
-        NUM_CORES: integer := 5;
+        NUM_CORES: integer := 2;
         NUM_REGS: integer := 128;
         REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
         FIFO_DEPTH: integer := 1024
         );
 
   Port (
-    rst, clk : in std_logic;
+    rst, clk, slow_clk : in std_logic;
 
     -- Instruction memory bus
     inst_width : out std_logic_vector(1 downto 0); -- "00" -> 1 byte, "01" -> 2 bytes, "10" -> 4 bytes, "11" -> invalid / 8 bytes for RV64
@@ -55,7 +55,7 @@ architecture behavioural of cpu is
     type fifo_fill_size_t is array (natural range <>) of std_logic_vector(fifo_fill_size_width-1 downto 0);
     signal fifo_fill_size: fifo_fill_size_t(NUM_CORES-1 downto 0);
 
-    signal rf_wb_we : std_logic_vector(NUM_CORES-1 downto 0);
+    signal rf_wb_we, rf_wb_we_r0, rf_wb_we_r1 : std_logic_vector(NUM_CORES-1 downto 0);
 
     signal opcode, funct7 : std_logic_vector(6 downto 0);
     signal instruction, n_instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
@@ -275,6 +275,29 @@ architecture behavioural of cpu is
     begin
         opcode := instruction(6 downto 0);
 
+        -- if (opcode = S_TYPE) and (mmu_fifo_full = '0') then
+        --     return '1';
+        -- end if;
+        -- if pc = X"800105bc" then
+        --     return '1';
+        -- end if;
+
+        -- if pc = X"800104e8" then
+        --     return '1';
+        -- end if;
+
+        -- if pc = X"800104fc" then
+        --     return '1';
+        -- end if;
+
+        -- if pc = X"80010500" then
+        --     return '1';
+        -- end if;
+
+        -- if pc = X"80010504" then
+        --     return '1';
+        -- end if;
+
         if opcode = B_TYPE then
             return '1';
         else
@@ -298,7 +321,8 @@ architecture behavioural of cpu is
     begin
         if (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
         and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
-        and (get_unit_selector_valid(instruction) = '1') then
+        --and (get_unit_selector_valid(instruction) = '1') 
+        then
             return '1';
         end if;
         return '0';
@@ -688,12 +712,12 @@ type wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
 
 signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
 signal locks : lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
-signal wb_data : word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+signal wb_data: word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
 signal eu_busy, eu_clk, eu_wb_we : std_logic_vector(NUM_CORES-1 downto 0);
 
 type INT_ARRAY is array (natural range <>) of integer;
 type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
-signal wb_addr : rat_idx_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+signal wb_addr, wb_addr_r : rat_idx_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
 
 signal eu_rd : rat_idx_t(NUM_CORES-1 downto 0);
 signal rat_idx_addone : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) :=  "0000001";
@@ -769,7 +793,33 @@ signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_inde
 
 signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
 
+-- ILA
+
+    component ila_0 PORT (
+      clk : in std_logic;
+      probe0 : in std_logic_vector(127 downto 0);
+      probe1 : in std_logic;
+      probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
+      probe5 : in std_logic_vector(1 downto 0);
+      probe6, probe7, probe8, probe9 : in std_logic;
+      probe10: in std_logic_vector(31 downto 0);
+      probe11, probe12, probe13, probe14 : in std_logic
+    );
+    end component;
+
 begin
+
+    i_ila_0: ila_0 PORT MAP(
+        clk => clk,
+        probe0 => (others => '0'),
+        probe1 => slow_clk,
+        probe2 => inst_rdata, probe3 => pc, probe4 => n_pc,
+        probe5 => rf_wb_we,
+        probe6 => fifo_we(0), probe7 => mmu_fifo_re, probe8 => mmu_fifo_full, probe9 => update_rat,
+        probe10 => (others => '0'),--data_addr,
+        probe11 => rst, probe12 => fifo_we(1), probe13 => data_rdy, probe14 => data_wack
+    );
+
     i_rat_index_fifo : rat_index_fifo
     PORT MAP (
       clk => clk,
@@ -823,8 +873,9 @@ begin
 
             if rat_index_fifo_initialized = '1' then 
                 --if (locks(to_integer(unsigned(rat_index_fifo_dout))) = 0) then
-                if (locks(to_integer(unsigned(register_allocation_table(rd)))) = 0) then
-                    if ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1' then
+                if ((locks(to_integer(unsigned(register_allocation_table(rd)))) = 0) and (do_writeback = '1')) or 
+                (do_writeback = '0') then
+                    if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') and ((get_unit_selector_valid(instruction) = '1') or ((opcode = S_TYPE) and (mmu_fifo_full = '0'))) then
                         --if (get_unit_selector_valid(inst_rdata) = '1') then
                             n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2); --i_n_pc; 
 
@@ -833,7 +884,7 @@ begin
                             -- end if;
 
                             update_rat <= do_writeback;
-                            --n_state <= FETCH_INSTRUCTION;
+                            n_state <= FETCH_INSTRUCTION;
                             fifo_we(get_unit_selector(inst_rdata)) <= do_enqueue(inst_rdata);
                         --end if;
                     end if;
@@ -923,7 +974,20 @@ begin
         instruction <= (others => '0');
         pc <= entry_point;
         rat_index_state <= (others => '0');
+        rf_wb_we_r0 <= (others => '0');
+        rf_wb_we_r1 <= (others => '0');
+        wb_data_r <= (others => (others => '0'));
+        wb_addr_r <= (others => (others => '0'));
     elsif rising_edge(clk) then
+
+        rf_wb_we_r0 <= rf_wb_we;
+
+        rf_wb_we_r1 <= rf_wb_we_r0;
+
+
+        wb_data_r <= wb_data;
+        wb_addr_r <= wb_addr;
+        
 
         rat_index_state <= n_rat_index_state;
 
@@ -951,9 +1015,10 @@ begin
 
 
             for j in NUM_CORES-1 downto 1 loop
-                if (rf_wb_we(j) = '1') and (i = to_integer(unsigned(wb_addr(j)))) and (locks(i) = (j+1))  then
+
+                if (rf_wb_we_r0(j) = '0') and (rf_wb_we_r1(j) = '1') and (i = to_integer(unsigned(wb_addr_r(j)))) and (locks(i) = (j+1))  then
                     locks(i) <= 0;
-                    registers(i) <= wb_data(j);
+                    registers(i) <= wb_data_r(j);
                 end if;
             end loop;
 
@@ -982,7 +1047,7 @@ begin
     end if;
 end process;
 
-process(rst,clk)--,eu_clk)
+process(rst,slow_clk) --clk)--,eu_clk)
 begin
     for i in 1 to NUM_CORES-1 loop
         if (rst = '1') then
@@ -990,7 +1055,7 @@ begin
             core_toggle_out <= (others => '0');
             --result_r <= (others => (others => '0'));
             wb_data <= (others => (others => '0'));
-        elsif rising_edge(clk) then --eu_clk(i)) then
+        elsif rising_edge(slow_clk) then --clk) then --eu_clk(i)) then
             core_toggle_out(i) <= core_toggle_in(i);
             core_toggle_out_r(i) <= core_toggle_out(i);
             --result_r(i) <= result(i);

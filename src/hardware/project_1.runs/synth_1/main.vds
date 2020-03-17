@@ -1,0 +1,837 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Sun Mar  8 18:35:17 2020
+# Process ID: 23756
+# Current directory: D:/FPGA/WF3/src/hardware/project_1.runs/synth_1
+# Command line: vivado.exe -log main.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source main.tcl
+# Log file: D:/FPGA/WF3/src/hardware/project_1.runs/synth_1/main.vds
+# Journal file: D:/FPGA/WF3/src/hardware/project_1.runs/synth_1\vivado.jou
+#-----------------------------------------------------------
+source main.tcl -notrace
+Command: synth_design -top main -part xc7s50csga324-1
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+INFO: Launching helper process for spawning children vivado processes
+INFO: Helper process launched with PID 14548 
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 902.230 ; gain = 234.617
+---------------------------------------------------------------------------------
+INFO: [Synth 8-638] synthesizing module 'main' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:26]
+INFO: [Synth 8-3491] module 'gpio' declared at 'D:/FPGA/WF3/src/hardware/hdl/gpio.vhd:5' bound to instance 'i_gpio' of component 'gpio' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:206]
+INFO: [Synth 8-638] synthesizing module 'gpio' [D:/FPGA/WF3/src/hardware/hdl/gpio.vhd:21]
+	Parameter base_address bound to: 32'b11000000000000000010000000000000 
+INFO: [Synth 8-256] done synthesizing module 'gpio' (1#1) [D:/FPGA/WF3/src/hardware/hdl/gpio.vhd:21]
+INFO: [Synth 8-3491] module 'uart' declared at 'D:/FPGA/WF3/src/hardware/hdl/uart.vhd:5' bound to instance 'i_uart' of component 'uart' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:216]
+INFO: [Synth 8-638] synthesizing module 'uart' [D:/FPGA/WF3/src/hardware/hdl/uart.vhd:22]
+	Parameter base_address bound to: 32'b11000000000000000001000000000000 
+	Parameter baud_rate bound to: 115200 - type: integer 
+	Parameter clk_freq bound to: 100000000 - type: integer 
+	Parameter initial_data bound to: 8'b00100001 
+INFO: [Synth 8-256] done synthesizing module 'uart' (2#1) [D:/FPGA/WF3/src/hardware/hdl/uart.vhd:22]
+INFO: [Synth 8-3491] module 'timebase' declared at 'D:/FPGA/WF3/src/hardware/hdl/timebase.vhd:6' bound to instance 'i_timebase' of component 'timebase' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:227]
+INFO: [Synth 8-638] synthesizing module 'timebase' [D:/FPGA/WF3/src/hardware/hdl/timebase.vhd:20]
+	Parameter base_address bound to: 32'b11000000000000000000000000000000 
+INFO: [Synth 8-226] default block is never used [D:/FPGA/WF3/src/hardware/hdl/timebase.vhd:65]
+INFO: [Synth 8-256] done synthesizing module 'timebase' (3#1) [D:/FPGA/WF3/src/hardware/hdl/timebase.vhd:20]
+INFO: [Synth 8-3491] module 'block_ram' declared at 'D:/FPGA/WF3/src/hardware/hdl/ram.vhd:12' bound to instance 'i_ram' of component 'block_ram' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:237]
+INFO: [Synth 8-638] synthesizing module 'block_ram' [D:/FPGA/WF3/src/hardware/hdl/ram.vhd:31]
+	Parameter base_address bound to: 32'b10000000000000000000000000000000 
+	Parameter ram_size bound to: 32'b00000000000000010000000000000000 
+	Parameter ram_file bound to: RAM.txt - type: string 
+INFO: [Synth 8-256] done synthesizing module 'block_ram' (4#1) [D:/FPGA/WF3/src/hardware/hdl/ram.vhd:31]
+INFO: [Synth 8-3491] module 'spimaster' declared at 'D:/FPGA/WF3/src/hardware/hdl/spimaster.vhd:5' bound to instance 'i_spimaster' of component 'spimaster' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:248]
+INFO: [Synth 8-638] synthesizing module 'spimaster' [D:/FPGA/WF3/src/hardware/hdl/spimaster.vhd:19]
+	Parameter base_address bound to: 32'b11000000000000000011000000000000 
+INFO: [Synth 8-256] done synthesizing module 'spimaster' (5#1) [D:/FPGA/WF3/src/hardware/hdl/spimaster.vhd:19]
+INFO: [Synth 8-3491] module 'i2cmaster' declared at 'D:/FPGA/WF3/src/hardware/hdl/i2cmaster.vhd:5' bound to instance 'i_i2cmaster' of component 'i2cmaster' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:258]
+INFO: [Synth 8-638] synthesizing module 'i2cmaster' [D:/FPGA/WF3/src/hardware/hdl/i2cmaster.vhd:19]
+	Parameter base_address bound to: 32'b11000000000000000100000000000000 
+INFO: [Synth 8-256] done synthesizing module 'i2cmaster' (6#1) [D:/FPGA/WF3/src/hardware/hdl/i2cmaster.vhd:19]
+INFO: [Synth 8-3491] module 'rom' declared at 'D:/FPGA/WF3/src/hardware/hdl/rom.vhd:11' bound to instance 'i_rom' of component 'rom' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:268]
+INFO: [Synth 8-638] synthesizing module 'rom' [D:/FPGA/WF3/src/hardware/hdl/rom.vhd:24]
+	Parameter base_address bound to: 32'b10000000000000010000000000000000 
+	Parameter rom_size bound to: 32'b00000000000000100000000000000000 
+	Parameter rom_file bound to: ROM.txt - type: string 
+INFO: [Synth 8-256] done synthesizing module 'rom' (7#1) [D:/FPGA/WF3/src/hardware/hdl/rom.vhd:24]
+INFO: [Synth 8-3491] module 'cpu' declared at 'D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:9' bound to instance 'i_cpu' of component 'cpu' [D:/FPGA/WF3/src/hardware/hdl/main.vhd:274]
+INFO: [Synth 8-638] synthesizing module 'cpu' [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:39]
+	Parameter entry_point bound to: 32'b10000000000000010000000000000000 
+	Parameter NUM_CORES bound to: 7 - type: integer 
+	Parameter NUM_REGS bound to: 128 - type: integer 
+	Parameter REG_COUNT bound to: 32 - type: integer 
+	Parameter FIFO_DEPTH bound to: 1024 - type: integer 
+WARNING: [Synth 8-614] signal 'opcodes_supported' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'fifo_full' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'do_writeback' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'registers' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'eu_instruction_valid' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'eu_reg_rs1' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-614] signal 'eu_rd' is read in the process but is not in the sensitivity list [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element instruction_reg was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[6] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[5] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[4] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[3] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[2] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_reg_rs2_reg[1] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[6] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[5] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[4] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[3] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[2] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_pc_reg[1] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[6] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[5] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[4] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[3] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[2] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-6014] Unused sequential element eu_instruction_reg[1] was removed.  [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-3848] Net eu_result[0] in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:527]
+WARNING: [Synth 8-3848] Net data_width in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:29]
+WARNING: [Synth 8-3848] Net data_addr in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:30]
+WARNING: [Synth 8-3848] Net data_wdata in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:30]
+WARNING: [Synth 8-3848] Net data_re in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:32]
+WARNING: [Synth 8-3848] Net data_we in module/entity cpu does not have driver. [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:32]
+INFO: [Synth 8-256] done synthesizing module 'cpu' (8#1) [D:/FPGA/WF3/src/hardware/hdl/cpu.vhd:39]
+WARNING: [Synth 8-3848] Net miso in module/entity main does not have driver. [D:/FPGA/WF3/src/hardware/hdl/main.vhd:140]
+INFO: [Synth 8-256] done synthesizing module 'main' (9#1) [D:/FPGA/WF3/src/hardware/hdl/main.vhd:26]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_width[1]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_width[0]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[31]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[30]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[29]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[28]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[27]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[26]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[25]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[24]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[23]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[22]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[21]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[20]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[19]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[18]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[17]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[16]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[15]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[14]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[13]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[12]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[11]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[10]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[9]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[8]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[7]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[6]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[5]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[4]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[3]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[2]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[1]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_addr[0]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[31]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[30]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[29]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[28]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[27]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[26]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[25]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[24]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[23]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[22]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[21]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[20]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[19]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[18]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[17]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[16]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[15]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[14]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[13]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[12]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[11]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[10]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[9]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[8]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[7]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[6]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[5]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[4]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[3]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[2]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[1]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_wdata[0]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_re
+WARNING: [Synth 8-3331] design cpu has unconnected port data_we
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[31]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[30]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[29]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[28]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[27]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[26]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[25]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[24]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[23]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[22]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[21]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[20]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[19]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[18]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[17]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[16]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[15]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[14]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[13]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[12]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[11]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[10]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[9]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[8]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[7]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[6]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[5]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[4]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[3]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[2]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[1]
+WARNING: [Synth 8-3331] design cpu has unconnected port data_rdata[0]
+INFO: [Common 17-14] Message 'Synth 8-3331' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:02:38 ; elapsed = 00:02:38 . Memory (MB): peak = 1244.215 ; gain = 576.602
+---------------------------------------------------------------------------------
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:02:40 ; elapsed = 00:02:40 . Memory (MB): peak = 1244.215 ; gain = 576.602
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:02:40 ; elapsed = 00:02:40 . Memory (MB): peak = 1244.215 ; gain = 576.602
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.297 . Memory (MB): peak = 1244.215 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc]
+Finished Parsing XDC File [D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/main_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/main_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 1314.246 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.060 . Memory (MB): peak = 1314.246 ; gain = 0.000
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:02:51 ; elapsed = 00:02:51 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7s50csga324-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:02:51 ; elapsed = 00:02:51 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:02:51 ; elapsed = 00:02:51 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+INFO: [Synth 8-5545] ROM "mem_rdata0" won't be mapped to RAM because address size (32) is larger than maximum supported(25)
+INFO: [Synth 8-5545] ROM "mem_rdata0" won't be mapped to RAM because address size (32) is larger than maximum supported(25)
+INFO: [Synth 8-5545] ROM "mem_rdata1" won't be mapped to RAM because address size (32) is larger than maximum supported(25)
+INFO: [Synth 8-5545] ROM "mem_rdata1" won't be mapped to RAM because address size (32) is larger than maximum supported(25)
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'cpu'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+       fetch_instruction |                                0 |                              000
+                 execute |                                1 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'sequential' in module 'cpu'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:06:11 ; elapsed = 00:06:12 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++------+--------------+------------+----------+
+|      |RTL Partition |Replication |Instances |
++------+--------------+------------+----------+
+|1     |cpu__GB0      |           1|     47310|
+|2     |cpu__GB1      |           1|     13344|
+|3     |cpu__GB2      |           1|     15710|
+|4     |cpu__GB3      |           1|     19436|
+|5     |cpu__GB4      |           1|     24950|
+|6     |cpu__GB5      |           1|     20498|
+|7     |rom           |           1|     31808|
+|8     |main__GCB1    |           1|      9008|
++------+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 13    
+	   2 Input     16 Bit       Adders := 2     
+	   2 Input      8 Bit       Adders := 1     
+	   2 Input      7 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 3     
+	   2 Input      4 Bit       Adders := 1     
+	   2 Input      3 Bit       Adders := 1     
++---Registers : 
+	               32 Bit    Registers := 141   
+	               16 Bit    Registers := 3     
+	                8 Bit    Registers := 7     
+	                7 Bit    Registers := 43    
+	                5 Bit    Registers := 2     
+	                4 Bit    Registers := 1     
+	                3 Bit    Registers := 129   
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 5     
++---RAMs : 
+	             512K Bit         RAMs := 1     
++---Muxes : 
+	   7 Input     32 Bit        Muxes := 1     
+	   5 Input     32 Bit        Muxes := 3     
+	   2 Input     32 Bit        Muxes := 20    
+	   4 Input     32 Bit        Muxes := 4     
+	   8 Input     32 Bit        Muxes := 3     
+	  11 Input     32 Bit        Muxes := 1     
+	   3 Input     32 Bit        Muxes := 2     
+	   9 Input     32 Bit        Muxes := 1     
+	   8 Input     16 Bit        Muxes := 1     
+	   2 Input     16 Bit        Muxes := 2     
+	   8 Input      8 Bit        Muxes := 2     
+	   2 Input      8 Bit        Muxes := 6     
+	   7 Input      8 Bit        Muxes := 1     
+	   2 Input      7 Bit        Muxes := 4     
+	   2 Input      5 Bit        Muxes := 3     
+	   4 Input      5 Bit        Muxes := 1     
+	   5 Input      5 Bit        Muxes := 1     
+	   3 Input      5 Bit        Muxes := 1     
+	   2 Input      4 Bit        Muxes := 1     
+	   7 Input      3 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 19    
+	   9 Input      3 Bit        Muxes := 1     
+	   2 Input      2 Bit        Muxes := 1     
+	   8 Input      2 Bit        Muxes := 1     
+	   6 Input      1 Bit        Muxes := 127   
+	   7 Input      1 Bit        Muxes := 9     
+	   3 Input      1 Bit        Muxes := 2     
+	   2 Input      1 Bit        Muxes := 640   
+	   5 Input      1 Bit        Muxes := 12    
+	   4 Input      1 Bit        Muxes := 9     
+	   8 Input      1 Bit        Muxes := 20    
+	  11 Input      1 Bit        Muxes := 2     
+	   9 Input      1 Bit        Muxes := 1     
+	  12 Input      1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Hierarchical Component Statistics 
+---------------------------------------------------------------------------------
+Hierarchical RTL Component report 
+Module main 
+Detailed RTL Component Info : 
++---Muxes : 
+	   9 Input     32 Bit        Muxes := 1     
+	   8 Input      1 Bit        Muxes := 2     
+Module rom 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 1     
+Module cpu 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 9     
+	   2 Input      7 Bit       Adders := 1     
+	   2 Input      3 Bit       Adders := 1     
++---Registers : 
+	               32 Bit    Registers := 136   
+	                7 Bit    Registers := 43    
+	                3 Bit    Registers := 128   
++---Muxes : 
+	   7 Input     32 Bit        Muxes := 1     
+	   5 Input     32 Bit        Muxes := 1     
+	   2 Input      7 Bit        Muxes := 4     
+	   7 Input      3 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 17    
+	   2 Input      2 Bit        Muxes := 1     
+	   6 Input      1 Bit        Muxes := 127   
+	   7 Input      1 Bit        Muxes := 2     
+	   3 Input      1 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 617   
+	   5 Input      1 Bit        Muxes := 2     
+Module uart 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 1     
+	   2 Input      4 Bit       Adders := 1     
++---Registers : 
+	               32 Bit    Registers := 1     
+	                8 Bit    Registers := 1     
+	                4 Bit    Registers := 1     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 7     
+	   2 Input      4 Bit        Muxes := 1     
+	   4 Input      1 Bit        Muxes := 3     
+	   2 Input      1 Bit        Muxes := 3     
+Module timebase 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     32 Bit       Adders := 2     
++---Registers : 
+	               32 Bit    Registers := 1     
+	                1 Bit    Registers := 1     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 7     
+	   4 Input     32 Bit        Muxes := 3     
+	   5 Input     32 Bit        Muxes := 1     
+	   5 Input      1 Bit        Muxes := 3     
+	   2 Input      1 Bit        Muxes := 5     
+	   4 Input      1 Bit        Muxes := 2     
+Module block_ram 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     16 Bit       Adders := 1     
++---Registers : 
+	               32 Bit    Registers := 1     
+	               16 Bit    Registers := 1     
+	                8 Bit    Registers := 1     
+	                3 Bit    Registers := 1     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 2     
++---RAMs : 
+	             512K Bit         RAMs := 1     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 2     
+	   8 Input     32 Bit        Muxes := 2     
+	   8 Input     16 Bit        Muxes := 1     
+	   8 Input      8 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 4     
+	   9 Input      3 Bit        Muxes := 1     
+	   2 Input      3 Bit        Muxes := 2     
+	   4 Input      1 Bit        Muxes := 1     
+	   8 Input      1 Bit        Muxes := 9     
+Module spimaster 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input      8 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 1     
++---Registers : 
+	                8 Bit    Registers := 4     
+	                5 Bit    Registers := 1     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 1     
+	   4 Input     32 Bit        Muxes := 1     
+	  11 Input     32 Bit        Muxes := 1     
+	   2 Input      8 Bit        Muxes := 2     
+	   7 Input      8 Bit        Muxes := 1     
+	   2 Input      5 Bit        Muxes := 2     
+	   4 Input      5 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 5     
+	   4 Input      1 Bit        Muxes := 3     
+	   8 Input      1 Bit        Muxes := 1     
+	   7 Input      1 Bit        Muxes := 7     
+	  11 Input      1 Bit        Muxes := 2     
+Module i2cmaster 
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input     16 Bit       Adders := 1     
+	   2 Input      5 Bit       Adders := 1     
++---Registers : 
+	               16 Bit    Registers := 2     
+	                8 Bit    Registers := 1     
+	                5 Bit    Registers := 1     
+	                1 Bit    Registers := 2     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 1     
+	   5 Input     32 Bit        Muxes := 1     
+	   8 Input     32 Bit        Muxes := 1     
+	   2 Input     16 Bit        Muxes := 2     
+	   8 Input      8 Bit        Muxes := 1     
+	   2 Input      5 Bit        Muxes := 1     
+	   5 Input      5 Bit        Muxes := 1     
+	   3 Input      5 Bit        Muxes := 1     
+	   8 Input      2 Bit        Muxes := 1     
+	   2 Input      1 Bit        Muxes := 9     
+	   5 Input      1 Bit        Muxes := 7     
+	   9 Input      1 Bit        Muxes := 1     
+	   8 Input      1 Bit        Muxes := 8     
+	  12 Input      1 Bit        Muxes := 1     
+Module gpio 
+Detailed RTL Component Info : 
++---Registers : 
+	               32 Bit    Registers := 2     
++---Muxes : 
+	   2 Input     32 Bit        Muxes := 2     
+	   3 Input     32 Bit        Muxes := 2     
+	   2 Input      1 Bit        Muxes := 1     
+	   3 Input      1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Hierarchical Component Statistics
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 120 (col length:60)
+BRAMs: 150 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+INFO: [Synth 8-5580] Multithreading enabled for synth_design using a maximum of 2 processes.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+INFO: [Synth 8-5544] ROM "mem_rdata0" won't be mapped to Block RAM because address size (3) smaller than threshold (5)
+INFO: [Synth 8-4652] Swapped enable and write-enable on 8 RAM instances of RAM i_ram/memory_reg to conserve power
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_0/\i_spimaster/spi_data_reg[0] )
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[31]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[30]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[29]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[28]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[27]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[26]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[25]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[24]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[23]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[22]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[21]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[20]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[19]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[18]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[17]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[16]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[15]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[14]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[13]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[12]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[11]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[10]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[9]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[8]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[7]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[6]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[5]' (FDCE) to 'i_0/i_i2cmaster/clk_divider_reg[15]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[15]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[7]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[6]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[5]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[4]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[5]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[6]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[7]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[8]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[9]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[10]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[11]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[12]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[13]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[14]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[15]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[16]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[17]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[18]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[19]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[20]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[21]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[22]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[23]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[24]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[25]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[26]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[27]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[28]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[29]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[30]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[31]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[14]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[12]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[13]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[8]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[9]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[10]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[11]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[2]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[3]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[0]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[1]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[6]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[7]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[4]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_i2cmaster/clk_divider_reg[5]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[7]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[6]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[4]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[5]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[0]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[1]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[2]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_divider_reg[3]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[0]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[0]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[1]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[1]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[2]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[2]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[3]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[3]' (FDCE) to 'i_0/i_gpio/gpio_dir_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_dir_reg[4]' (FDCE) to 'i_0/i_spimaster/spi_config_reg[3]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_gpio/gpio_value_reg[4]' (FDCE) to 'i_0/i_spimaster/spi_config_reg[3]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[1]' (FDCE) to 'i_0/i_spimaster/spi_config_reg[3]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[3]' (FDCE) to 'i_0/i_spimaster/spi_config_reg[2]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_spimaster/spi_config_reg[0]' (FDCE) to 'i_0/i_spimaster/spi_config_reg[2]'
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_0/\i_spimaster/spi_config_reg[2] )
+INFO: [Synth 8-3886] merging instance 'i_0/i_uart/charToBeSent_reg[7]' (FDCE) to 'i_0/i_uart/charToBeSent_reg[6]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_uart/charToBeSent_reg[6]' (FDCE) to 'i_0/i_uart/charToBeSent_reg[4]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_uart/charToBeSent_reg[5]' (FDPE) to 'i_0/i_uart/charToBeSent_reg[0]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_uart/charToBeSent_reg[4]' (FDCE) to 'i_0/i_uart/charToBeSent_reg[3]'
+INFO: [Synth 8-3886] merging instance 'i_0/i_uart/charToBeSent_reg[3]' (FDCE) to 'i_0/i_uart/charToBeSent_reg[2]'
+INFO: [Common 17-14] Message 'Synth 8-3886' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_0/\i_uart/charToBeSent_reg[1] )
+INFO: [Synth 8-3333] propagating constant 1 across sequential element (i_0/\i_uart/charToBeSent_reg[0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (i_0/\i_spimaster/counter_reg[0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][1] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][2] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][3] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][4] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][5] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][6] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][7] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][8] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][9] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][10] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][11] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][12] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][13] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][14] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][15] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][16] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][17] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][18] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][19] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][20] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][21] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][22] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][23] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][24] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][25] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][26] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][27] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][28] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][29] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][30] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\[0].wb_data_reg[0][31] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][2] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][1] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][3] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][0] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][4] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][5] )
+INFO: [Synth 8-3333] propagating constant 0 across sequential element (\register_allocation_table_reg[0][6] )
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:09:16 ; elapsed = 00:09:45 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+ROM:
++------------+---------------+---------------+----------------+
+|Module Name | RTL Object    | Depth x Width | Implemented As | 
++------------+---------------+---------------+----------------+
+|rom         | memory[32767] | 32768x31      | LUT            | 
++------------+---------------+---------------+----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP and Shift Register Reporting
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++------+--------------+------------+----------+
+|      |RTL Partition |Replication |Instances |
++------+--------------+------------+----------+
+|1     |cpu__GB0      |           1|     44730|
+|2     |cpu__GB1      |           1|      5696|
+|3     |cpu__GB2      |           1|      7915|
+|4     |cpu__GB3      |           1|      8391|
+|5     |cpu__GB4      |           1|     10620|
+|6     |cpu__GB5      |           1|      6966|
+|7     |rom           |           1|     21158|
+|8     |main__GCB1    |           1|       378|
++------+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:09:24 ; elapsed = 00:09:53 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:09:25 ; elapsed = 00:09:54 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++------+--------------+------------+----------+
+|      |RTL Partition |Replication |Instances |
++------+--------------+------------+----------+
+|1     |main__GCB1    |           1|       378|
++------+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+Warning: Parallel synthesis criteria is not met 
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:09:25 ; elapsed = 00:09:54 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+
+Report RTL Partitions: 
++-+--------------+------------+----------+
+| |RTL Partition |Replication |Instances |
++-+--------------+------------+----------+
++-+--------------+------------+----------+
+
+Report Check Netlist: 
++------+------------------+-------+---------+-------+------------------+
+|      |Item              |Errors |Warnings |Status |Description       |
++------+------------------+-------+---------+-------+------------------+
+|1     |multi_driven_nets |      0|        0|Passed |Multi driven nets |
++------+------------------+-------+---------+-------+------------------+
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------+------+
+|      |Cell   |Count |
++------+-------+------+
+|1     |BUFG   |     1|
+|2     |CARRY4 |    12|
+|3     |LUT1   |    41|
+|4     |LUT2   |    36|
+|5     |LUT3   |     1|
+|6     |LUT4   |     7|
+|7     |LUT5   |    12|
+|8     |LUT6   |    37|
+|9     |FDCE   |    36|
+|10    |FDPE   |    12|
+|11    |IBUF   |     5|
+|12    |OBUF   |     3|
+|13    |OBUFT  |    11|
++------+-------+------+
+
+Report Instance Areas: 
++------+--------------+----------+------+
+|      |Instance      |Module    |Cells |
++------+--------------+----------+------+
+|1     |top           |          |   214|
+|2     |  i_i2cmaster |i2cmaster |    15|
+|3     |  i_spimaster |spimaster |    12|
+|4     |  i_uart      |uart      |   158|
++------+--------------+----------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:09:29 ; elapsed = 00:09:58 . Memory (MB): peak = 1314.246 ; gain = 646.633
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 17 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:06:43 ; elapsed = 00:09:53 . Memory (MB): peak = 1314.246 ; gain = 576.602
+Synthesis Optimization Complete : Time (s): cpu = 00:09:29 ; elapsed = 00:09:59 . Memory (MB): peak = 1314.246 ; gain = 646.633
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1314.246 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 12 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1314.246 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+INFO: [Common 17-83] Releasing license: Synthesis
+194 Infos, 133 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:09:33 ; elapsed = 00:10:04 . Memory (MB): peak = 1314.246 ; gain = 924.262
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1314.246 ; gain = 0.000
+WARNING: [Constraints 18-5210] No constraints selected for write.
+Resolution: This message can indicate that there are no constraints for the design, or it can indicate that the used_in flags are set such that the constraints are ignored. This later case is used when running synth_design to not write synthesis constraints to the resulting checkpoint. Instead, project constraints are read when the synthesized design is opened.
+INFO: [Common 17-1381] The checkpoint 'D:/FPGA/WF3/src/hardware/project_1.runs/synth_1/main.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file main_utilization_synth.rpt -pb main_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Sun Mar  8 18:45:25 2020...
