@@ -563,7 +563,7 @@ begin
     requires_rs2 <= use_rs2(inst_rdata);
     do_writeback <= use_rd(inst_rdata);
 
-    inst_addr <= i_inst_addr;
+    inst_addr <= pc; --i_inst_addr;
     
     rs2 <= to_integer(unsigned(inst_rdata(24 downto 20)));
     rs1 <= to_integer(unsigned(inst_rdata(19 downto 15)));
@@ -761,6 +761,7 @@ begin
                 n_rat_index_state <= rat_index_state + X"01";
             end if;
         when 128 =>
+        rat_index_fifo_initialized <= '1';
             rat_index_fifo_rd_en <= '1';
             n_rat_index_state <= X"81";
         when others =>
@@ -838,15 +839,18 @@ begin
 
         for i in 0 to NUM_REGS-1 loop
 
-            if (update_rat = '1') 
-            and (i = to_integer(unsigned(rat_index))) and (locks(i) = 0) then
-                --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);  
-                locks(i) <= get_unit_selector(inst_rdata,eu_fifo_full)+1;
+            if (update_rat = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = 0) then
+                --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);
+                if  opcode = I_TYPE_LOAD then
+                    locks(i) <= 1;
+                else
+                    locks(i) <= get_unit_selector(inst_rdata,eu_fifo_full)+2;
+                end if;
             end if;
 
 
             for j in NUM_CORES-1 downto 0 loop
-                if (eu_wb_we_r0(j) = '0') and (eu_wb_we_r1(j) = '1') and (i = to_integer(unsigned(eu_wb_addr_r(j)))) and (locks(i) = (j+1))  then
+                if (eu_wb_we_r0(j) = '0') and (eu_wb_we_r1(j) = '1') and (i = to_integer(unsigned(eu_wb_addr_r(j)))) and (locks(i) = (j+2))  then
                     locks(i) <= 0;
                     registers(i) <= eu_wb_data_r(j);
                 end if;
@@ -931,10 +935,9 @@ begin
 end process;
 
 
-process(clk)
+process
 begin
     for i in NUM_CORES-1 downto 0 loop
-        eu_clk(i) <= clk;
         opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
         opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
         opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
@@ -942,6 +945,9 @@ begin
         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JAL))) <= '1'; 
         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
     end loop;
+    -- synthesis translate_off
+    wait;
+    -- synthesis translate_on
 end process;
 
 -- EU0 - MMU
