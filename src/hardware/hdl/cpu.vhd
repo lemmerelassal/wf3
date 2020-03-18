@@ -9,7 +9,7 @@ use ieee.std_logic_textio.all; -- for reporting
 entity cpu is
     generic (
         entry_point : std_logic_vector(31 downto 0) := X"80010000";
-        NUM_CORES: integer := 2;
+        NUM_CORES: integer := 4;
         NUM_REGS: integer := 128;
         REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
         FIFO_DEPTH: integer := 1024
@@ -52,7 +52,7 @@ architecture behavioural of cpu is
 
     signal eu_fifo_full, eu_fifo_we : std_logic_vector(NUM_CORES-1 downto 0);
 
-    signal eu_wb_we, eu_wb_we_r0, eu_wb_we_r1 : std_logic_vector(NUM_CORES-1 downto 0);
+    signal eu_wb_we, eu_wb_we_r0, eu_wb_we_r1, eu_wb_we_final : std_logic_vector(NUM_CORES downto 0);
 
     signal opcode : std_logic_vector(6 downto 0);
     signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
@@ -435,19 +435,21 @@ type lock_t is array (natural range <>) of integer range 0 to NUM_CORES;
 type eu_wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
 
 signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
-signal locks : lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
-signal eu_wb_data: word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+signal locks : std_logic_vector(NUM_REGS-1 downto 0) := (others => '0'); --lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
+signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
 signal eu_clk: std_logic_vector(NUM_CORES-1 downto 0);
 
 type INT_ARRAY is array (natural range <>) of integer;
 type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
-signal eu_wb_addr, eu_wb_addr_r : rat_idx_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+signal eu_wb_addr, eu_wb_addr_r : rat_idx_t(NUM_CORES downto 0) := (others => (others => '0'));
 
 
 signal eu_rd : rat_idx_t(NUM_CORES-1 downto 0);
 signal rat_index : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) := (others => '0');
 
-signal eu_result, eu_wb_data_r, eu_reg_rs1, eu_reg_rs2, eu_pc, eu_instruction : word_t(NUM_CORES-1 downto 0);
+signal eu_result, eu_reg_rs1, eu_reg_rs2, eu_pc, eu_instruction : word_t(NUM_CORES-1 downto 0);
+
+signal eu_wb_data_r : word_t(NUM_CORES downto 0);
 signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
 
 --attribute syn_ramstyle : string;
@@ -522,7 +524,7 @@ signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (oth
       probe0 : in std_logic_vector(127 downto 0);
       probe1 : in std_logic;
       probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
-      probe5 : in std_logic_vector(1 downto 0);
+      probe5 : in std_logic_vector(NUM_CORES-1 downto 0);
       probe6, probe7, probe8, probe9 : in std_logic;
       probe10: in std_logic_vector(31 downto 0);
       probe11, probe12, probe13, probe14 : in std_logic
@@ -531,6 +533,47 @@ signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (oth
 
 
 
+    COMPONENT wb_fifo
+  PORT (
+    rst : IN STD_LOGIC;
+    wr_clk : IN STD_LOGIC;
+    rd_clk : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(38 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(38 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+signal wb_fifo_0_rd_en : std_logic := '0';
+signal wb_fifo_0_dout : STD_LOGIC_VECTOR(38 downto 0);
+
+type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
+signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
+signal eu_wb_fifo_din, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES downto 0);
+signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
+
+
+function is_all(vec : std_logic_vector; val : std_logic) return boolean is
+    constant all_bits : std_logic_vector(vec'range) := (others => val);
+  begin
+    return vec = all_bits;
+  end function;
+
+-- writeback state machine
+
+-- type wb_state_t is (IDLE, EXECUTE, WRITEBACK);
+signal wb_state, n_wb_state : integer range 0 to 31 := 6;
+
+signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
+signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES downto 0);
+signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
+signal registerfile_wb_we : std_logic;
+signal registerfile_wb_wdata : std_logic_vector(31 downto 0);
+signal fifos_initialized : std_logic;
+
 begin
 
     i_ila_0: ila_0 PORT MAP(
@@ -538,7 +581,7 @@ begin
         probe0 => (others => '0'),
         probe1 => slow_clk,
         probe2 => inst_rdata, probe3 => pc, probe4 => n_pc,
-        probe5 => eu_wb_we,
+        probe5 => (others => '0'), --eu_wb_we,
         probe6 => mmu_fifo_we, probe7 => mmu_fifo_re, probe8 => mmu_fifo_full, probe9 => update_rat,
         probe10 => (others => '0'),--data_addr,
         probe11 => rst, probe12 => eu_fifo_we(0), probe13 => data_rdy, probe14 => data_wack
@@ -576,7 +619,7 @@ begin
     inst_width <= "10";
 
 
-    fsm: process(rat_index_fifo_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, eu_fifo_full, funct3)
+    fsm: process(rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, eu_fifo_full, funct3)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -595,107 +638,109 @@ begin
             when INIT =>
                 n_pc <= entry_point;
                 i_inst_addr <= entry_point;
-                if rat_index_fifo_initialized = '1' then
+                if (rat_index_fifo_initialized = '1') and (is_all(eu_wb_fifo_full,'1') = false) and (fifos_initialized = '1') then
                     n_state <= EXECUTE;
                 end if;
             when EXECUTE =>
-                case opcode is
-                    when S_TYPE | I_TYPE_LOAD =>
-                        -- requirements:
-                        -- 1) reg_rs1
-                        -- 2) reg_rs2
-                        if (mmu_fifo_full = '0') and (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') then
-                            mmu_fifo_we <= '1';
-                            n_pc <= pc + X"00000004";
-                            i_inst_addr <= pc + X"00000004";
-                            update_rat <= do_writeback;
-                        end if;
+                if ((locks(to_integer(unsigned(register_allocation_table(rd)))) = '0') and (do_writeback = '1')) or (do_writeback = '0') then
+                    case opcode is
+                        when S_TYPE | I_TYPE_LOAD =>
+                            -- requirements:
+                            -- 1) reg_rs1
+                            -- 2) reg_rs2
+                            if (mmu_fifo_full = '0') and (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') then
+                                mmu_fifo_we <= '1';
+                                n_pc <= pc + X"00000004";
+                                i_inst_addr <= pc + X"00000004";
+                                update_rat <= do_writeback;
+                            end if;
 
-                    when U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
-                        -- requirements:
-                        -- 1) free execution unit
-                        -- 2) reg_rs1
-                        -- 3) optional reg_rs2
-                        if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') and (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
-                            eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_enqueue(inst_rdata);
-                            n_pc <= pc + X"00000004";
-                            i_inst_addr <= pc + X"00000004";
-                            update_rat <= do_writeback;
-                        end if;
+                        when U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
+                            -- requirements:
+                            -- 1) free execution unit
+                            -- 2) reg_rs1
+                            -- 3) optional reg_rs2
+                            if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') and (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
+                                eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_writeback; --do_enqueue(inst_rdata);
+                                n_pc <= pc + X"00000004";
+                                i_inst_addr <= pc + X"00000004";
+                                update_rat <= do_writeback;
+                            end if;
 
-                    when J_TYPE_JAL =>
-                        -- requirements:
-                        -- 1) free execution unit
-                        -- 2) extra cycle
-                        if (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
-                            eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_enqueue(inst_rdata);
-                            n_pc <= pc + decode_imm(inst_rdata);
-                            i_inst_addr <= pc + decode_imm(inst_rdata);
-                            n_state <= EXTRA_CYCLE;
-                            update_rat <= do_writeback;
-                        end if;
+                        when J_TYPE_JAL =>
+                            -- requirements:
+                            -- 1) free execution unit
+                            -- 2) extra cycle
+                            if (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
+                                eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_writeback; --do_enqueue(inst_rdata);
+                                n_pc <= pc + decode_imm(inst_rdata);
+                                i_inst_addr <= pc + decode_imm(inst_rdata);
+                                n_state <= EXTRA_CYCLE;
+                                update_rat <= do_writeback;
+                            end if;
 
-                    when J_TYPE_JALR =>
-                        -- requirements:
-                        -- 1) reg_rs1
-                        -- 2) free execution unit
-                        -- 3) extra cycle
-                        if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') and (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
-                            eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_enqueue(inst_rdata);
-                            n_pc <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
-                            i_inst_addr <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
-                            n_state <= EXTRA_CYCLE;
-                            update_rat <= do_writeback;
-                        end if;
+                        when J_TYPE_JALR =>
+                            -- requirements:
+                            -- 1) reg_rs1
+                            -- 2) free execution unit
+                            -- 3) extra cycle
+                            if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') and (get_unit_selector_valid(inst_rdata, eu_fifo_full) = '1') then
+                                eu_fifo_we(get_unit_selector(inst_rdata, eu_fifo_full)) <= do_writeback; --do_enqueue(inst_rdata);
+                                n_pc <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
+                                i_inst_addr <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
+                                n_state <= EXTRA_CYCLE;
+                                update_rat <= do_writeback;
+                            end if;
 
-                    when B_TYPE =>
-                        -- requirements:
-                        -- 1) reg_rs1
-                        -- 2) reg_rs2
-                        -- 3) extra cycle
-                        if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') then
-                            n_pc <= pc + X"00000004";
-                            i_inst_addr <= pc + X"00000004";
-                            n_state <= EXTRA_CYCLE;
+                        when B_TYPE =>
+                            -- requirements:
+                            -- 1) reg_rs1
+                            -- 2) reg_rs2
+                            -- 3) extra cycle
+                            if (ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status) = '1') then
+                                n_pc <= pc + X"00000004";
+                                i_inst_addr <= pc + X"00000004";
+                                n_state <= EXTRA_CYCLE;
 
-                            case funct3 is
-                                when "000" => -- BEQ
-                                    if signed(reg_rs1) = signed(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when "001" => -- BNE
-                                    if signed(reg_rs1) /= signed(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when "100" => -- BLT
-                                    if signed(reg_rs1) < signed(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when "101" => -- BGE
-                                    if signed(reg_rs1) >= signed(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when "110" => -- BLTU
-                                    if unsigned(reg_rs1) < unsigned(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when "111" => -- BGEU
-                                    if unsigned(reg_rs1) >= unsigned(reg_rs2) then
-                                        n_pc <= pc + decode_imm(inst_rdata);
-                                        i_inst_addr <= pc + decode_imm(inst_rdata);
-                                    end if;
-                                when others => -- not synthesised
-                                    n_state <= PANIC; -- error
-                            end case;
-                        end if;
-                    when others => -- not synthesised
-                        n_state <= PANIC; -- error
-                end case;
+                                case funct3 is
+                                    when "000" => -- BEQ
+                                        if signed(reg_rs1) = signed(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when "001" => -- BNE
+                                        if signed(reg_rs1) /= signed(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when "100" => -- BLT
+                                        if signed(reg_rs1) < signed(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when "101" => -- BGE
+                                        if signed(reg_rs1) >= signed(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when "110" => -- BLTU
+                                        if unsigned(reg_rs1) < unsigned(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when "111" => -- BGEU
+                                        if unsigned(reg_rs1) >= unsigned(reg_rs2) then
+                                            n_pc <= pc + decode_imm(inst_rdata);
+                                            i_inst_addr <= pc + decode_imm(inst_rdata);
+                                        end if;
+                                    when others => -- not synthesised
+                                        n_state <= PANIC; -- error
+                                end case;
+                            end if;
+                        when others => -- not synthesised
+                            n_state <= PANIC; -- error
+                    end case;
+                end if;
             when EXTRA_CYCLE =>
                 n_state <= EXECUTE;
 
@@ -709,9 +754,6 @@ begin
             --             --if (get_unit_selector_valid(inst_rdata) = '1') then
             --                 n_pc <= get_next_pc(inst_rdata, pc, reg_rs1, reg_rs2); --i_n_pc; 
 
-            --                 -- if do_writeback = '1' then
-            --                 --     n_rat_index <= rat_index + rat_idx_addone;
-            --                 -- end if;
 
             --                 update_rat <= do_writeback;
             --                 n_state <= FETCH_INSTRUCTION;
@@ -774,25 +816,65 @@ begin
     end case;
 
     for i in 0 to NUM_REGS-1 loop
-        if locks(i) /= 0 then
+        if locks(i) /= '0' then
             awaiting_writeback <= '1';
         end if;
 
 
         if (rs1 /= 0) and (register_allocation_table(rs1) = i) then
             reg_rs1 <= registers(i);
-            if locks(i) /= 0 then
+            if locks(i) /= '0' then
                 rs1_lock_status <= '1';
             end if;
         end if;
 
         if (rs2 /= 0) and (register_allocation_table(rs2) = i) then
             reg_rs2 <= registers(i);
-            if locks(i) /= 0 then
+            if locks(i) /= '0' then
                 rs2_lock_status <= '1';
             end if;
         end if;
     end loop;
+end process;
+
+process(eu_wb_fifo_empty, wb_state)
+begin
+    set_eu_wb_fifo_empty_r <= '0';
+    registerfile_wb_we <= '0';
+    registerfile_wb_wdata <= (others => '0');
+    registerfile_wb_waddr <= (others => '0');
+    eu_wb_fifo_rst <= '0';
+    eu_wb_fifo_re <= (others => '0');
+
+    fifos_initialized <= '0';
+
+    n_wb_state <= wb_state;
+
+    case wb_state is
+        when 6 to 30 =>
+            eu_wb_fifo_rst <= '1';
+            n_wb_state <= wb_state + 1;
+        when 31 =>
+            n_wb_state <= 5;
+        when 5 =>
+            fifos_initialized <= '1';
+            set_eu_wb_fifo_empty_r <= '1';
+            if is_all(eu_wb_fifo_empty(3 downto 0),'1') = false then
+                n_wb_state <= 0;
+                eu_wb_fifo_re(3 downto 0) <= not eu_wb_fifo_empty(3 downto 0);
+            end if;
+        when 0 to 3 =>
+            fifos_initialized <= '1';
+            registerfile_wb_we <= not eu_wb_fifo_empty_r(wb_state);
+            registerfile_wb_wdata <= eu_wb_fifo_dout(wb_state)(31 downto 0);
+            registerfile_wb_waddr <= eu_wb_fifo_dout(wb_state)(38 downto 32);
+            n_wb_state <= wb_state + 1;
+        when 4 =>
+            fifos_initialized <= '1';
+            n_wb_state <= wb_state + 1;
+        when others =>
+            n_wb_state <= 6;
+    end case;
 end process;
 
 process(rst, clk)--, use_rd(instruction) = '1' then --update_rat)
@@ -807,18 +889,26 @@ begin
         rat_index_state <= (others => '0');
         eu_wb_we_r0 <= (others => '0');
         eu_wb_we_r1 <= (others => '0');
-        eu_wb_data_r <= (others => (others => '0'));
-        eu_wb_addr_r <= (others => (others => '0'));
-        locks <= (others => 0);
+        -- eu_wb_data_r <= (others => (others => '0'));
+        -- eu_wb_addr_r <= (others => (others => '0'));
+        locks <= (others => '0');
+        eu_wb_fifo_empty_r <= (others => '1');
+        wb_state <= 6;
     elsif rising_edge(clk) then
+
+        if set_eu_wb_fifo_empty_r = '1' then
+            eu_wb_fifo_empty_r <= eu_wb_fifo_empty;
+        end if;
+
+        wb_state <= n_wb_state;
 
         eu_wb_we_r0 <= eu_wb_we;
 
         eu_wb_we_r1 <= eu_wb_we_r0;
 
 
-        eu_wb_data_r <= eu_wb_data;
-        eu_wb_addr_r <= eu_wb_addr;
+        -- eu_wb_data_r <= eu_wb_data;
+        -- eu_wb_addr_r <= eu_wb_addr;
         
 
         rat_index_state <= n_rat_index_state;
@@ -839,45 +929,52 @@ begin
 
         for i in 0 to NUM_REGS-1 loop
 
-            if (update_rat = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = 0) then
+            if (update_rat = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = '0') then
                 --report "lock.instruction=" & to_hstring(to_bitvector(instruction));-- & ", lock.rat_index=" & integer'image(rat_index) & ", lock.pc=" & std_logic_vector'image(pc);
-                if  opcode = I_TYPE_LOAD then
-                    locks(i) <= 1;
-                else
-                    locks(i) <= get_unit_selector(inst_rdata,eu_fifo_full)+2;
-                end if;
+                -- if  opcode = I_TYPE_LOAD then
+                --     locks(i) <= 1;
+                -- else
+                --     locks(i) <= get_unit_selector(inst_rdata,eu_fifo_full)+2;
+                -- end if;
+                locks(i) <= '1';
+            end if;
+
+            if (registerfile_wb_we = '1') and (i = to_integer(unsigned(registerfile_wb_waddr))) then
+                registers(i) <= registerfile_wb_wdata;
+                locks(i) <= '0';
             end if;
 
 
-            for j in NUM_CORES-1 downto 0 loop
-                if (eu_wb_we_r0(j) = '0') and (eu_wb_we_r1(j) = '1') and (i = to_integer(unsigned(eu_wb_addr_r(j)))) and (locks(i) = (j+2))  then
-                    locks(i) <= 0;
-                    registers(i) <= eu_wb_data_r(j);
-                end if;
-            end loop;
+            -- for j in NUM_CORES-1 downto 0 loop
+            --     if eu_wb_we_final(j) = '1' --(eu_wb_we_r0(j) = '0') and (eu_wb_we_r1(j) = '1') 
+            --     and (i = to_integer(unsigned(eu_wb_addr(j)))) and (locks(i) /= '0') then--= (j+2))  then
+            --         locks(i) <= '0';
+            --         registers(i) <= eu_wb_data(j);
+            --     end if;
+            -- end loop;
 
-            if (mmu_wb_we = '1') and (i = to_integer(unsigned(mmu_fifo_rdata(134 downto 128)))) and (locks(i) = 1)  then
+            -- if (mmu_wb_we = '1') and (i = to_integer(unsigned(mmu_fifo_rdata(134 downto 128)))) and (locks(i) = '1')  then
 
-                locks(i) <= 0;
-                registers(i) <= data_rdata;
+            --     locks(i) <= '0';
+            --     registers(i) <= data_rdata;
 
-                if(mmu_funct3(2) = '0') then
-                    case mmu_funct3(1 downto 0) is
-                        when "00" =>
-                            registers(i)(31 downto 8) <= (others => data_rdata(7));
+            --     if(mmu_funct3(2) = '0') then
+            --         case mmu_funct3(1 downto 0) is
+            --             when "00" =>
+            --                 registers(i)(31 downto 8) <= (others => data_rdata(7));
             
-                        when "01" =>
-                            registers(i)(31 downto 16) <= (others => data_rdata(15));
+            --             when "01" =>
+            --                 registers(i)(31 downto 16) <= (others => data_rdata(15));
             
-                        when "11" =>
-                            --decode_error <= '1';
+            --             when "11" =>
+            --                 --decode_error <= '1';
             
-                        when others =>
+            --             when others =>
             
-                    end case;
-                end if;
+            --         end case;
+            --     end if;
 
-            end if;
+            -- end if;
 
         end loop;
 
@@ -907,6 +1004,7 @@ begin
             core_toggle_out <= (others => '0');
             --result_r <= (others => (others => '0'));
             eu_wb_data <= (others => (others => '0'));
+            --eu_wb_we <= (others => '0');
         elsif rising_edge(slow_clk) then --clk) then --eu_clk(i)) then
             for i in 0 to NUM_CORES-1 loop
                 core_toggle_out(i) <= core_toggle_in(i);
@@ -934,10 +1032,67 @@ begin
     end loop;
 end process;
 
+process(data_rdata, mmu_fifo_rdata, mmu_funct3)
+begin
+    
+    -- eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
+    eu_wb_data(NUM_CORES) <= data_rdata;
 
-process
+    -- mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & data_rdata;
+    if(mmu_funct3(2) = '0') then
+        case mmu_funct3(1 downto 0) is
+            when "00" =>
+                eu_wb_data(NUM_CORES)(31 downto 8) <= (others => data_rdata(7));
+
+            when "01" =>
+                eu_wb_data(NUM_CORES)(31 downto 16) <= (others => data_rdata(15));
+
+            when "11" =>
+                --decode_error <= '1';
+
+            when others =>
+
+        end case;
+    end if;
+end process;
+
+i_mmu_wb_fifo : wb_fifo
+PORT MAP (
+    rst => rst,
+    wr_clk => clk,
+    rd_clk => clk,
+    din => mmu_wb_fifo_din,
+    wr_en => mmu_wb_we,
+    rd_en => eu_wb_fifo_re(NUM_CORES),
+    dout => eu_wb_fifo_dout(NUM_CORES),
+    full => eu_wb_fifo_full(NUM_CORES),
+    empty => eu_wb_fifo_empty(NUM_CORES)
+    );
+
+gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
+    i_eu_wb_fifo : wb_fifo
+    PORT MAP (
+        rst => eu_wb_fifo_rst,
+        wr_clk => slow_clk,
+        rd_clk => clk,
+        din => eu_wb_fifo_din(i), --eu_wb_addr(i) & eu_wb_data(i),
+        wr_en => eu_wb_we(i),
+        rd_en => eu_wb_fifo_re(i),
+        dout => eu_wb_fifo_dout(i),
+        full => eu_wb_fifo_full(i),
+        empty => eu_wb_fifo_empty(i)
+        );
+    end generate gen_wb_fifo;
+
+process(eu_wb_we_r0, eu_wb_we_r1)
 begin
     for i in NUM_CORES-1 downto 0 loop
+
+        eu_wb_we_final(i) <= '0';
+        if (eu_wb_we_r0(i) = '0') and (eu_wb_we_r1(i) = '1') then
+            eu_wb_we_final(i) <= '1';
+        end if;
+
         opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
         opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
         opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
@@ -946,7 +1101,7 @@ begin
         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
     end loop;
     -- synthesis translate_off
-    wait;
+    --wait;
     -- synthesis translate_on
 end process;
 
@@ -971,11 +1126,11 @@ mmu_fifo_wdata <= rat_index & pc & inst_rdata & reg_rs2 & reg_rs1;
     );
 
 
-sync_eu0: process(rst,clk)
+sync_eu0: process(rst,slow_clk)
 begin
     if rst = '1' then
         mmu_state <= FETCH_FROM_FIFO;
-      elsif rising_edge(clk) then
+      elsif rising_edge(slow_clk) then
         mmu_state <= n_mmu_state;
       end if;
 end process;
@@ -1034,23 +1189,9 @@ begin
         when others =>
             n_mmu_state <= FETCH_FROM_FIFO;
     end case;
-
-    --eu_wb_data(0) <= data_rdata;
-
-    -- if(mmu_funct3(2) = '0') then
-    --     case mmu_funct3(1 downto 0) is
-    --         when "00" =>
-    --             eu_wb_data(0)(31 downto 8) <= (others => data_rdata(7));
-    --         when "01" =>
-    --             eu_wb_data(0)(31 downto 16) <= (others => data_rdata(15));
-    --         when "11" =>
-    --             --decode_error <= '1';
-    --         when others =>
-    --     end case;
-    -- end if;
 end process;
 
--- EU1-7 - regular core
+-- EU_0 to EU_(NUM_CORES-1) - regular core
 sync_eu_alu: process(rst,clk)
 begin
     if rst = '1' then
@@ -1076,7 +1217,7 @@ begin
     end if;
 end process;
 
-async_eu_alu: process(eu_instruction, eu_reg_rs1, eu_reg_rs2) -- should be eu_clk
+async_eu_alu: process(eu_instruction, eu_reg_rs1, eu_reg_rs2, mmu_fifo_rdata, eu_wb_data, eu_wb_addr)
     variable funct7 : std_logic_vector(6 downto 0);
     variable funct3 : std_logic_vector(2 downto 0);
     variable rs1,rs2,rd : std_logic_vector(4 downto 0);
@@ -1088,7 +1229,12 @@ begin
         --     eu_result(1) <= (others => '0');
         -- elsif rising_edge(clk) then
 
+            eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
+
     for i in 0 to NUM_CORES-1 loop
+
+        eu_wb_fifo_din(i) <=  eu_wb_addr(i) & eu_wb_data(i);
+
 
         funct7 := eu_instruction(i)(31 downto 25);
         rs2 := eu_instruction(i)(24 downto 20);
