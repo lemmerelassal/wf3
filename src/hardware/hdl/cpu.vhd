@@ -37,7 +37,7 @@ architecture behavioural of cpu is
 
     signal eu_fifo_full, eu_fifo_we : std_logic_vector(NUM_CORES-1 downto 0);
 
-    signal eu_wb_we, eu_wb_we_r0, eu_wb_we_r1, eu_wb_we_final : std_logic_vector(NUM_CORES downto 0);
+    signal eu_wb_we : std_logic_vector(NUM_CORES downto 0);
 
     signal opcode : std_logic_vector(6 downto 0);
     signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
@@ -79,7 +79,6 @@ type eu_wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
 signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
 signal locks : std_logic_vector(NUM_REGS-1 downto 0) := (others => '0'); --lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
 signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
-signal eu_clk: std_logic_vector(NUM_CORES-1 downto 0);
 
 type INT_ARRAY is array (natural range <>) of integer;
 type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
@@ -91,7 +90,6 @@ signal rat_index : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 down
 
 signal eu_result, eu_reg_rs1, eu_reg_rs2, eu_pc, eu_instruction : word_t(NUM_CORES-1 downto 0);
 
-signal eu_wb_data_r : word_t(NUM_CORES downto 0);
 signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
 
 --attribute syn_ramstyle : string;
@@ -189,13 +187,13 @@ signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (oth
   );
 END COMPONENT;
 
-signal wb_fifo_0_rd_en : std_logic := '0';
-signal wb_fifo_0_dout : STD_LOGIC_VECTOR(38 downto 0);
+--signal wb_fifo_0_rd_en : std_logic := '0';
+--signal wb_fifo_0_dout : STD_LOGIC_VECTOR(38 downto 0);
 
 type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
 signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
 signal eu_wb_fifo_din, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES downto 0);
-signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
+--signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
 
 
 -- writeback state machine
@@ -255,7 +253,7 @@ begin
     inst_width <= "10";
 
 
-    fsm: process(rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, eu_fifo_full, funct3)
+    fsm: process(eu_wb_fifo_full, rd, rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, eu_fifo_full, funct3)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -477,7 +475,7 @@ begin
     end loop;
 end process;
 
-process(eu_wb_fifo_empty, wb_state)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -527,10 +525,6 @@ begin
         instruction <= (others => '0');
         pc <= entry_point;
         rat_index_state <= "00000001"; --(others => '0');
-        eu_wb_we_r0 <= (others => '0');
-        eu_wb_we_r1 <= (others => '0');
-        -- eu_wb_data_r <= (others => (others => '0'));
-        -- eu_wb_addr_r <= (others => (others => '0'));
         locks <= (others => '0');
         eu_wb_fifo_empty_r <= (others => '1');
         wb_state <= 6;
@@ -541,15 +535,7 @@ begin
         end if;
 
         wb_state <= n_wb_state;
-
-        eu_wb_we_r0 <= eu_wb_we;
-
-        eu_wb_we_r1 <= eu_wb_we_r0;
-
-
-        -- eu_wb_data_r <= eu_wb_data;
-        -- eu_wb_addr_r <= eu_wb_addr;
-        
+      
 
         rat_index_state <= n_rat_index_state;
 
@@ -583,38 +569,6 @@ begin
                 registers(i) <= registerfile_wb_wdata;
                 locks(i) <= '0';
             end if;
-
-
-            -- for j in NUM_CORES-1 downto 0 loop
-            --     if eu_wb_we_final(j) = '1' --(eu_wb_we_r0(j) = '0') and (eu_wb_we_r1(j) = '1') 
-            --     and (i = to_integer(unsigned(eu_wb_addr(j)))) and (locks(i) /= '0') then--= (j+2))  then
-            --         locks(i) <= '0';
-            --         registers(i) <= eu_wb_data(j);
-            --     end if;
-            -- end loop;
-
-            -- if (mmu_wb_we = '1') and (i = to_integer(unsigned(mmu_fifo_rdata(134 downto 128)))) and (locks(i) = '1')  then
-
-            --     locks(i) <= '0';
-            --     registers(i) <= data_rdata;
-
-            --     if(mmu_funct3(2) = '0') then
-            --         case mmu_funct3(1 downto 0) is
-            --             when "00" =>
-            --                 registers(i)(31 downto 8) <= (others => data_rdata(7));
-            
-            --             when "01" =>
-            --                 registers(i)(31 downto 16) <= (others => data_rdata(15));
-            
-            --             when "11" =>
-            --                 --decode_error <= '1';
-            
-            --             when others =>
-            
-            --         end case;
-            --     end if;
-
-            -- end if;
 
         end loop;
 
@@ -652,6 +606,25 @@ begin
                 --result_r(i) <= result(i);
                 eu_wb_data(i) <= eu_result(i);
             end loop;
+
+            eu_wb_data(NUM_CORES) <= data_rdata;
+            if(mmu_funct3(2) = '0') then
+                case mmu_funct3(1 downto 0) is
+                    when "00" =>
+                        eu_wb_data(NUM_CORES)(31 downto 8) <= (others => data_rdata(7));
+        
+                    when "01" =>
+                        eu_wb_data(NUM_CORES)(31 downto 16) <= (others => data_rdata(15));
+        
+                    when "11" =>
+                        --decode_error <= '1';
+        
+                    when others =>
+        
+                end case;
+            end if;
+
+
         end if;
 end process;
 
@@ -670,30 +643,6 @@ begin
             eu_fifo_full(i) <= '0';
         end if;
     end loop;
-end process;
-
-process(data_rdata, mmu_fifo_rdata, mmu_funct3)
-begin
-    
-    -- eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
-    -- eu_wb_data(NUM_CORES) <= data_rdata;
-
-    -- mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & data_rdata;
-    -- if(mmu_funct3(2) = '0') then
-    --     case mmu_funct3(1 downto 0) is
-    --         when "00" =>
-    --             eu_wb_data(NUM_CORES)(31 downto 8) <= (others => data_rdata(7));
-
-    --         when "01" =>
-    --             eu_wb_data(NUM_CORES)(31 downto 16) <= (others => data_rdata(15));
-
-    --         when "11" =>
-    --             --decode_error <= '1';
-
-    --         when others =>
-
-    --     end case;
-    -- end if;
 end process;
 
 i_mmu_wb_fifo : wb_fifo
@@ -724,15 +673,9 @@ gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
         );
     end generate gen_wb_fifo;
 
-process(eu_wb_we_r0, eu_wb_we_r1)
+process
 begin
     for i in NUM_CORES-1 downto 0 loop
-
-        eu_wb_we_final(i) <= '0';
-        if (eu_wb_we_r0(i) = '0') and (eu_wb_we_r1(i) = '1') then
-            eu_wb_we_final(i) <= '1';
-        end if;
-
         opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
         opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
         opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
@@ -740,9 +683,9 @@ begin
         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JAL))) <= '1'; 
         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
     end loop;
-    -- synthesis translate_off
-    --wait;
-    -- synthesis translate_on
+    -- -- synthesis translate_off
+    wait;
+    -- -- synthesis translate_on
 end process;
 
 -- EU0 - MMU
@@ -869,27 +812,12 @@ begin
         --     eu_result(1) <= (others => '0');
         -- elsif rising_edge(clk) then
             eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
-            eu_wb_data(NUM_CORES) <= data_rdata;
-        
+            
             --mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & data_rdata;
 
             eu_wb_fifo_din(NUM_CORES) <=  eu_wb_addr(NUM_CORES) & eu_wb_data(NUM_CORES);
 
-            if(mmu_funct3(2) = '0') then
-                case mmu_funct3(1 downto 0) is
-                    when "00" =>
-                        eu_wb_data(NUM_CORES)(31 downto 8) <= (others => data_rdata(7));
-        
-                    when "01" =>
-                        eu_wb_data(NUM_CORES)(31 downto 16) <= (others => data_rdata(15));
-        
-                    when "11" =>
-                        --decode_error <= '1';
-        
-                    when others =>
-        
-                end case;
-            end if;
+
             
 
     for i in 0 to NUM_CORES-1 loop
