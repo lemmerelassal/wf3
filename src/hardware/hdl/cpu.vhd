@@ -58,6 +58,9 @@ architecture behavioural of cpu is
     signal update_rat : std_logic;
     signal locks : std_logic_vector(NUM_REGS-1 downto 0) := (others => '0'); --lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
     signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
+    signal rat_index_fifo_din, rat_index_fifo_dout : std_logic_vector(6 downto 0);
+    signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty, rat_index_fifo_initialized : std_logic;
+    signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
 
 
     -- WB FIFO
@@ -71,7 +74,9 @@ architecture behavioural of cpu is
     signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
     signal registerfile_wb_we : std_logic;
     signal registerfile_wb_wdata : std_logic_vector(31 downto 0);
-
+    signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
+    signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
+    signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES downto 0);
 
     -- -- Debug
     signal needs_rs1, needs_rs2, do_writeback : std_logic;
@@ -89,6 +94,19 @@ architecture behavioural of cpu is
     signal mmu_instruction, mmu_pc, imm_mmu : std_logic_vector(31 downto 0);
     signal mmu_opcode : std_logic_vector(6 downto 0);
     signal mmu_funct3 : std_logic_vector(2 downto 0);
+
+
+    -- disorganized
+    signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
+    signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
+    signal core_toggle_in, core_toggle_out, core_toggle_out_r : std_logic_vector(NUM_CORES-1 downto 0);
+    signal opcode : std_logic_vector(6 downto 0);
+    signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+    signal rs1_lock_status, rs2_lock_status : std_logic;
+    signal funct3 : std_logic_vector(2 downto 0);
+    signal set_instruction, awaiting_writeback : std_logic;
+    signal selected : std_logic_vector(127 downto 0) := (others => '0');
+    signal i_inst_addr: std_logic_vector(31 downto 0);
 
 begin
 
@@ -151,7 +169,7 @@ begin
         inst_re <= '0';
         err <= '0';
 
-        -- update_rat <= '0';
+        update_rat <= '0';
         -- eu_we <= (others => '0');
 
         i_inst_addr <= pc;
@@ -655,7 +673,7 @@ end process;
 eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
 
 
-async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, mmu_fifo_rdata, eu_wb_data, eu_wb_addr)
+async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, mmu_fifo_rdata, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
     variable funct7 : std_logic_vector(6 downto 0);
     variable funct3 : std_logic_vector(2 downto 0);
     variable rs1,rs2,rd : std_logic_vector(4 downto 0);

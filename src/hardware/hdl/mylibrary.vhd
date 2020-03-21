@@ -36,23 +36,14 @@ package mylibrary is
     type instruction_entry_t is array (natural range <>) of std_logic_vector(162 downto 0);
     type INT_ARRAY is array (natural range <>) of integer;
     type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
+    type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
 
 
 
     attribute syn_enum_encoding : string; attribute syn_enum_encoding of state_t : type is "onehot";
 
     
-    signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
-    signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
-    signal core_toggle_in, core_toggle_out, core_toggle_out_r : std_logic_vector(NUM_CORES-1 downto 0);
-    signal opcode : std_logic_vector(6 downto 0);
-    signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
-    signal rs1_lock_status, rs2_lock_status : std_logic;
-    signal funct3 : std_logic_vector(2 downto 0);
-    signal set_instruction, awaiting_writeback : std_logic;
-    signal selected : std_logic_vector(127 downto 0) := (others => '0');
-    signal i_inst_addr: std_logic_vector(31 downto 0);
-    type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
+
 
 -- MMU
 
@@ -89,10 +80,7 @@ COMPONENT rat_index_fifo
   );
 END COMPONENT;
 
-signal rat_index_fifo_din, rat_index_fifo_dout : std_logic_vector(6 downto 0);
-signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty, rat_index_fifo_initialized : std_logic;
 
-signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
 
 -- ILA
 
@@ -127,7 +115,6 @@ END COMPONENT;
 --signal wb_fifo_0_rd_en : std_logic := '0';
 --signal wb_fifo_0_dout : STD_LOGIC_VECTOR(38 downto 0);
 
-signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
 --signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
 
 
@@ -135,8 +122,7 @@ signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_C
 
 signal wb_state, n_wb_state : integer range 0 to 31 := 6;
 
-signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
-signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES downto 0);
+
 signal fifos_initialized : std_logic;
 
 
