@@ -3,14 +3,17 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use IEEE.std_logic_unsigned.all;
 use IEEE.NUMERIC_STD.ALL;
 use IEEE.std_logic_unsigned.all;
-
+use IEEE.math_real."ceil";
+use IEEE.math_real."log2";
 
 package mylibrary is
+
+
+
     constant NUM_CORES: integer := 4;
     constant entry_point : std_logic_vector(31 downto 0) := X"80010000";
     constant NUM_REGS: integer := 128;
     constant REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
-    constant FIFO_DEPTH: integer := 1024;
 
     constant R_TYPE         : std_logic_vector(6 downto 0) := "0110011"; -- Register/Register (ADD, ...)
     constant I_TYPE         : std_logic_vector(6 downto 0) := "0010011"; -- Register/Immediate (ADDI, ...)
@@ -21,41 +24,181 @@ package mylibrary is
     constant U_TYPE_AUIPC   : std_logic_vector(6 downto 0) := "0010111"; -- AUIPC
     constant J_TYPE_JAL     : std_logic_vector(6 downto 0) := "1101111"; -- JAL
     constant J_TYPE_JALR    : std_logic_vector(6 downto 0) := "1100111"; -- JALR
+
+
     
+    type word_t is array (natural range <>) of std_logic_vector(31 downto 0);
     type opcodes_supported_t is array (natural range <>) of std_logic_vector(127 downto 0);
-    signal opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
+    type lock_t is array (natural range <>) of integer range 0 to NUM_CORES;
+    type eu_wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
+    type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
+    type state_t is (INIT, EXECUTE, FETCH_INSTRUCTION, PANIC);
+    type instruction_entry_t is array (natural range <>) of std_logic_vector(162 downto 0);
+    type INT_ARRAY is array (natural range <>) of integer;
+    type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
 
-    impure function decode_imm (instruction : std_logic_vector(31 downto 0)) return std_logic_vector;
 
-    impure function do_enqueue (instruction : std_logic_vector(31 downto 0)) return std_logic;
 
-    impure function use_rs1 (instruction : std_logic_vector(31 downto 0)) return std_logic;
+    attribute syn_enum_encoding : string; attribute syn_enum_encoding of state_t : type is "onehot";
 
-    impure function use_rs2 (instruction : std_logic_vector(31 downto 0)) return std_logic;
+    
+    signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
+    signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
+    signal core_toggle_in, core_toggle_out, core_toggle_out_r : std_logic_vector(NUM_CORES-1 downto 0);
+    signal opcode : std_logic_vector(6 downto 0);
+    signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+    signal rs1_lock_status, rs2_lock_status : std_logic;
+    signal funct3 : std_logic_vector(2 downto 0);
+    signal set_instruction, awaiting_writeback : std_logic;
+    signal selected : std_logic_vector(127 downto 0) := (others => '0');
+    signal i_inst_addr: std_logic_vector(31 downto 0);
+    type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
 
-    impure function use_rd (instruction : std_logic_vector(31 downto 0)) return std_logic;
+-- MMU
 
-    impure function get_unit_selector_valid (
-        instruction: std_logic_vector(31 downto 0);
-        fifo_full: std_logic_vector(NUM_CORES-1 downto 0)
+COMPONENT fifo_generator_0
+  PORT (
+    rst : IN STD_LOGIC;
+    wr_clk : IN STD_LOGIC;
+    rd_clk : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(134 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(134 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+signal rdy_for_dispatch, unit_selector_valid : std_logic;
+
+
+
+
+
+COMPONENT rat_index_fifo
+  PORT (
+    clk : IN STD_LOGIC;
+    rst : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(6 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(6 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+signal rat_index_fifo_din, rat_index_fifo_dout : std_logic_vector(6 downto 0);
+signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty, rat_index_fifo_initialized : std_logic;
+
+signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
+
+-- ILA
+
+    -- component ila_0 PORT (
+    --   clk : in std_logic;
+    --   probe0 : in std_logic_vector(127 downto 0);
+    --   probe1 : in std_logic;
+    --   probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
+    --   probe5 : in std_logic_vector(NUM_CORES-1 downto 0);
+    --   probe6, probe7, probe8, probe9 : in std_logic;
+    --   probe10: in std_logic_vector(31 downto 0);
+    --   probe11, probe12, probe13, probe14 : in std_logic
+    -- );
+    -- end component;
+
+
+
+    COMPONENT wb_fifo
+  PORT (
+    rst : IN STD_LOGIC;
+    wr_clk : IN STD_LOGIC;
+    rd_clk : IN STD_LOGIC;
+    din : IN STD_LOGIC_VECTOR(38 DOWNTO 0);
+    wr_en : IN STD_LOGIC;
+    rd_en : IN STD_LOGIC;
+    dout : OUT STD_LOGIC_VECTOR(38 DOWNTO 0);
+    full : OUT STD_LOGIC;
+    empty : OUT STD_LOGIC
+  );
+END COMPONENT;
+
+--signal wb_fifo_0_rd_en : std_logic := '0';
+--signal wb_fifo_0_dout : STD_LOGIC_VECTOR(38 downto 0);
+
+signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
+--signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
+
+
+-- writeback state machine
+
+signal wb_state, n_wb_state : integer range 0 to 31 := 6;
+
+signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
+signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES downto 0);
+signal fifos_initialized : std_logic;
+
+
+    function decode_imm (instruction : std_logic_vector(31 downto 0)) return std_logic_vector;
+
+    function do_enqueue (instruction : std_logic_vector(31 downto 0)) return std_logic;
+
+    function requires_rs1 (instruction : std_logic_vector(31 downto 0)) return std_logic;
+
+    function requires_rs2 (instruction : std_logic_vector(31 downto 0)) return std_logic;
+
+    function requires_writeback
+        (instruction : std_logic_vector(31 downto 0)) return std_logic;
+
+    function requires_dispatch (
+        instruction : std_logic_vector(31 downto 0)
     ) return std_logic;
 
-    impure function ready_for_dispatch (
+    function get_unit_selector_valid (
+        instruction: std_logic_vector(31 downto 0);
+        eu_busy: std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return std_logic;
+
+    function get_unit_selector (
+        instruction: std_logic_vector(31 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return integer;
+
+    function ready_for_dispatch (
         instruction : std_logic_vector(31 downto 0);
         rs1_lock_status, rs2_lock_status : std_logic
     ) return std_logic;
 
+    function get_eu_we (
+        instruction : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return std_logic_vector;
 
-    impure function get_next_pc (instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0)) return std_logic_vector;
+    function get_update_rat (
+        instruction : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return std_logic;
 
-    impure function get_unit_selector (
-        instruction: std_logic_vector(31 downto 0);
-        fifo_full : std_logic_vector(NUM_CORES-1 downto 0) --;
-        --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
-    ) return integer;
+    function get_next_pc (
+        instruction, pc : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        registers : word_t(NUM_REGS-1 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
 
+        ) return std_logic_vector;
 
-    impure function DoShift (
+    function DoShift (
         value : std_logic_vector(31 downto 0); 
         shamt : integer range 0 to 31;
         arithmetic_shift : boolean; 
@@ -63,13 +206,14 @@ package mylibrary is
     ) return std_logic_vector;
 
     function is_all(vec : std_logic_vector; val : std_logic) return boolean;
-     
+    function is_all_equal(vec : std_logic_vector) return boolean;
+
   end mylibrary;
 
 
   package body mylibrary is
 
-    impure function decode_imm (
+    function decode_imm (
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic_vector is
         variable imm : std_logic_vector(31 downto 0);
@@ -124,7 +268,7 @@ package mylibrary is
     end function;
 
 
-    impure function do_enqueue (
+    function do_enqueue (
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic is
         variable funct7 : std_logic_vector(6 downto 0);
@@ -139,20 +283,15 @@ package mylibrary is
         rd := instruction(11 downto 7);
         opcode := instruction(6 downto 0);
 
-        case opcode is
-            when S_TYPE | I_TYPE_LOAD | I_TYPE | U_TYPE_LUI | U_TYPE_AUIPC | J_TYPE_JAL | J_TYPE_JALR | R_TYPE =>
-                if (rd = "0000000") and (opcode /= S_TYPE) then
-                    return '0';
-                end if;
-                return '1';
-            when others =>
-                return '0';
-        end case;
+        if (requires_writeback(instruction) = '1') or (opcode = S_TYPE) then
+            return '1';
+        end if;
         return '0';
+        
     end function;
 
 
-    impure function use_rs1 (
+    function requires_rs1 (
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic is
         variable rs1 : std_logic_vector(4 downto 0);
@@ -175,7 +314,7 @@ package mylibrary is
     end function;
 
 
-    impure function use_rs2 (
+    function requires_rs2 (
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic is
         variable rs2 : std_logic_vector(4 downto 0);
@@ -197,7 +336,8 @@ package mylibrary is
         return '0';
     end function;
 
-    impure function use_rd (
+    function requires_writeback
+        (
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic is
         variable rd : std_logic_vector(4 downto 0);
@@ -219,10 +359,10 @@ package mylibrary is
     end function;
 
 
-    impure function get_unit_selector_valid (
+    function get_unit_selector_valid (
         instruction: std_logic_vector(31 downto 0);
-        fifo_full: std_logic_vector(NUM_CORES-1 downto 0) --;
-        --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
+        eu_busy: std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
     ) return std_logic is
         variable opcode : std_logic_vector(6 downto 0);
     begin
@@ -252,9 +392,9 @@ package mylibrary is
         -- end if;
 
 
-        for i in NUM_CORES-1 downto 0 loop
+        for i in NUM_CORES downto 0 loop
             if opcodes_supported(i)(to_integer(unsigned(opcode))) = '1' then
-                if fifo_full(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
+                if eu_busy(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
                     return '1';
                 end if;
             end if;
@@ -262,15 +402,31 @@ package mylibrary is
         return '0';
     end function;
 
-    impure function ready_for_dispatch (
+    function get_unit_selector (
+        instruction: std_logic_vector(31 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return integer is
+    begin
+        for i in 0 to NUM_CORES loop
+            if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
+                if eu_busy(i) = '0' then
+                    return i;
+                end if;
+            end if;
+        end loop;
+        return NUM_CORES+1; --minidx;
+    end function;
+
+    function ready_for_dispatch (
         instruction : std_logic_vector(31 downto 0);
         rs1_lock_status, rs2_lock_status : std_logic
     ) return std_logic is
         variable rs2 : std_logic_vector(4 downto 0);
         variable opcode : std_logic_vector(6 downto 0);
     begin
-        if (((use_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (use_rs1(instruction) = '0'))
-        and (((use_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (use_rs2(instruction) = '0'))
+        if (((requires_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (requires_rs1(instruction) = '0'))
+        and (((requires_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (requires_rs2(instruction) = '0'))
         --and (get_unit_selector_valid(instruction) = '1') 
         then
             return '1';
@@ -279,29 +435,163 @@ package mylibrary is
     end function;
 
 
-    impure function get_next_pc (
-        instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0)
-    ) return std_logic_vector is
-        variable funct7 : std_logic_vector(6 downto 0);
-        variable funct3 : std_logic_vector(2 downto 0);
-        variable rs1,rs2,rd : std_logic_vector(4 downto 0);
+    function requires_dispatch (
+        instruction : std_logic_vector(31 downto 0)
+    ) return std_logic is
         variable opcode : std_logic_vector(6 downto 0);
     begin
+        opcode := instruction(6 downto 0);
+        if (requires_writeback(instruction) = '1') or (opcode = S_TYPE) then
+            return '1';
+        end if;
+        return '0';
+    end function;
+
+
+    -- we only update rat when:
+    -- 1) requires writeback and 2) ready for dispatch
+    function get_update_rat (
+        instruction : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return std_logic is
+        variable opcode : std_logic_vector(6 downto 0);
+    begin
+        opcode := instruction(6 downto 0);
+        if (requires_writeback(instruction) = '1') then -- if it needs to be written back, we need to wait for a free EU
+            if is_all(get_eu_we(instruction, register_allocation_table, locks, eu_busy, opcodes_supported),'0') = false then
+                return '1';
+            end if;
+            return '0';
+        end if;
+        return '0';
+    end function;
+
+    function get_eu_we (
+        instruction : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+    ) return std_logic_vector is
+        variable temp_eu_we : std_logic_vector(NUM_CORES downto 0) := (others => '0');
+        variable funct7 : std_logic_vector(6 downto 0);
+        variable funct3 : std_logic_vector(2 downto 0);
+        variable rs1,rs2,rd : integer range 0 to 31;
+        variable rs1_translated, rs2_translated : integer range 0 to 127;
+        variable opcode : std_logic_vector(6 downto 0);
+
+        variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+
+    begin
         funct7 := instruction(31 downto 25);
-        rs2 := instruction(24 downto 20);
-        rs1 := instruction(19 downto 15);
+        rs2 := to_integer(unsigned(instruction(24 downto 20)));
+        rs1 := to_integer(unsigned(instruction(19 downto 15)));
         funct3 := instruction(14 downto 12);
-        rd := instruction(11 downto 7);
+        rd := to_integer(unsigned(instruction(11 downto 7)));
         opcode := instruction(6 downto 0);
         
+        rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
+        rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
+
+        if (requires_rs1(instruction) = '1') then
+            if (locks(rs1_translated) = '1') then
+                return temp_eu_we;
+            end if;
+        end if;
+
+        if (requires_rs2(instruction) = '1') then
+            if (locks(rs2_translated) = '1') then
+                return temp_eu_we;
+            end if;
+        end if;
+
+        if (requires_dispatch(instruction) = '0') then
+            return temp_eu_we;
+        end if;
+
+        for i in 0 to NUM_CORES loop
+            if eu_busy(i) = '0' then
+                if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
+                        temp_eu_we(i) := '1';
+                        return temp_eu_we;
+                end if;
+            end if;
+        end loop;
+        return temp_eu_we; --minidx;
+    end function;
+
+    function get_next_pc (
+        instruction, pc : std_logic_vector(31 downto 0);
+        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        locks : std_logic_vector(127 downto 0);
+        registers : word_t(NUM_REGS-1 downto 0);
+        eu_busy : std_logic_vector(NUM_CORES downto 0);
+        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
+
+        ) return std_logic_vector is
+        variable funct7 : std_logic_vector(6 downto 0);
+        variable funct3 : std_logic_vector(2 downto 0);
+        variable rs1,rs2,rd : integer range 0 to 31;
+        variable rs1_translated, rs2_translated : integer range 0 to 127;
+        variable opcode : std_logic_vector(6 downto 0);
+
+        variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+
+    begin
+        funct7 := instruction(31 downto 25);
+        rs2 := to_integer(unsigned(instruction(24 downto 20)));
+        rs1 := to_integer(unsigned(instruction(19 downto 15)));
+        funct3 := instruction(14 downto 12);
+        rd := to_integer(unsigned(instruction(11 downto 7)));
+        opcode := instruction(6 downto 0);
+        
+        rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
+        rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
+
+        if (requires_rs1(instruction) = '1') then
+            if (locks(rs1_translated) = '1') then
+                return pc;
+            end if;
+        end if;
+
+        if (requires_rs2(instruction) = '1') then
+            if (locks(rs2_translated) = '1') then
+                return pc;
+            end if;
+        end if;
+
+        if (requires_dispatch(instruction) = '1') then -- if it needs to be dispatched, we need to wait for a free EU
+            if is_all(get_eu_we(instruction,register_allocation_table,locks,eu_busy,opcodes_supported),'0') = true then
+                return pc;
+            end if;
+        end if;
+
+
+        reg_rs1 := registers(rs1_translated);
+        reg_rs2 := registers(rs2_translated);
 
         case opcode is
             when S_TYPE | I_TYPE_LOAD | U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
-                return pc + X"00000004";
+                --if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
+                    return pc + X"00000004";
+                -- else
+                --     return pc;
+                -- end if;
             when J_TYPE_JAL =>
-                return pc + decode_imm(instruction);
+                -- if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
+                    return pc + decode_imm(instruction);
+                -- else
+                --     return pc;
+                -- end if;
             when J_TYPE_JALR =>
-                return (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
+                -- if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
+                    return (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
+                -- else
+                --     return pc;
+                -- end if;
             when B_TYPE =>
                 case funct3 is
                     when "000" => -- BEQ
@@ -350,39 +640,9 @@ package mylibrary is
     end function;
 
 
-    impure function get_unit_selector (
-        instruction: std_logic_vector(31 downto 0);
-        fifo_full : std_logic_vector(NUM_CORES-1 downto 0) --;
-        --opcodes_supported: opcodes_supported_t(NUM_CORES-1 downto 0)
-    ) return integer is
-        variable minsize, minidx : integer := 0;
-        variable mininitialized : boolean := false;
-    begin
-        --if get_unit_selector_valid(instruction, fifo_full) = '1' then
-            for i in 0 to NUM_CORES-1 loop
-                if opcodes_supported(i)(to_integer(unsigned(instruction(6 downto 0)))) = '1' then
-                    if fifo_full(i) = '0' then
-                        return i;
-                    end if;
 
-                    -- if fifo_empty(i) = '1' then -- take first empty one
-                    --     return i;
-                    -- end if;
-                    -- if fifo_full(i) = '0' then
-                    --     if mininitialized = false then
-                    --         minsize := to_integer(unsigned(fifo_fill_size(i)));
-                    --     elsif to_integer(unsigned(fifo_fill_size(i))) < minsize then -- take the one that's least full
-                    --         minidx := i;
-                    --         minsize := to_integer(unsigned(fifo_fill_size(i)));
-                    --     end if;
-                    -- end if;
-                end if;
-            end loop;
-        --end if;
-        return NUM_CORES; --minidx;
-    end function;
 
-    impure function DoShift (
+    function DoShift (
         value : std_logic_vector(31 downto 0); 
         shamt : integer range 0 to 31;
         arithmetic_shift : boolean; 
@@ -419,5 +679,11 @@ package mylibrary is
       begin
         return vec = all_bits;
       end function;
+
+    function is_all_equal(vec : std_logic_vector) return boolean is
+    constant all_bits : std_logic_vector(vec'range) := (others => vec(0));
+    begin
+    return vec = all_bits;
+    end function;
 
   end package body;
