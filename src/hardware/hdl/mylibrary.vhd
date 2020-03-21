@@ -193,7 +193,10 @@ signal fifos_initialized : std_logic;
 
     function is_all(vec : std_logic_vector; val : std_logic) return boolean;
     function is_all_equal(vec : std_logic_vector) return boolean;
-
+    function indexToArray (
+        idx, maxidx : integer
+    ) return std_logic_vector;
+    
   end mylibrary;
 
 
@@ -670,6 +673,16 @@ signal fifos_initialized : std_logic;
     constant all_bits : std_logic_vector(vec'range) := (others => vec(0));
     begin
     return vec = all_bits;
+    end function;
+
+    function indexToArray (
+        idx, maxidx : integer
+    ) return std_logic_vector is
+        variable res : std_logic_vector(maxidx downto 0);
+    begin
+        res := (others => '0');
+        res(idx) := '1';
+        return res;
     end function;
 
   end package body;

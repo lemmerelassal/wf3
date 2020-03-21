@@ -41,10 +41,26 @@ architecture behavioural of cpu is
     signal rs1, rs2, rd : integer range 0 to REG_COUNT-1;
 
 
+    -- constant opcodes_eu := 
     -- EU
     signal eu_busy: std_logic_vector(NUM_CORES downto 0);
     signal eu_we : std_logic_vector(NUM_CORES downto 0);
-    signal opcodes_supported: opcodes_supported_t(NUM_CORES downto 0) := (others => (others => '0'));
+    constant opcodes_supported: opcodes_supported_t(NUM_CORES downto 0) := (
+        NUM_CORES => (
+            indexToArray(to_integer(unsigned(I_TYPE_LOAD)), 127) or indexToArray(to_integer(unsigned(S_TYPE)),127)
+            -- to_integer(unsigned(I_TYPE_LOAD)) => '1', to_integer(unsigned(S_TYPE)) => '1' --,
+            -- others => '0'
+            ),
+        NUM_CORES-1 downto 0 => (
+            indexToArray(to_integer(unsigned(R_TYPE)),127) or
+            indexToArray(to_integer(unsigned(I_TYPE)),127) or
+            indexToArray(to_integer(unsigned(U_TYPE_LUI)),127) or
+            indexToArray(to_integer(unsigned(U_TYPE_AUIPC)),127) or
+            indexToArray(to_integer(unsigned(J_TYPE_JAL)),127) or
+            indexToArray(to_integer(unsigned(J_TYPE_JALR)),127) --,
+            --others => '0'
+        ));
+        
     signal pc, n_pc : std_logic_vector(31 downto 0);
 
     signal eu_result, eu_reg_rs1_fast, eu_reg_rs1_slow, eu_reg_rs2_fast, eu_reg_rs2_slow, eu_pc_fast, eu_pc_slow, eu_instruction_fast, eu_instruction_slow : word_t(NUM_CORES-1 downto 0);
@@ -161,7 +177,7 @@ begin
 
 
 
-    fsm: process(registerfile_wb_we, opcodes_supported, eu_we, registers, eu_wb_fifo_full, rd, rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, funct3, eu_busy, register_allocation_table)
+    fsm: process(registerfile_wb_we, eu_we, registers, eu_wb_fifo_full, rd, rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, funct3, eu_busy, register_allocation_table)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -540,23 +556,23 @@ gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
         );
     end generate gen_wb_fifo;
 
-process
-begin
-    opcodes_supported(NUM_CORES)(to_integer(unsigned(I_TYPE_LOAD))) <= '1';
-    opcodes_supported(NUM_CORES)(to_integer(unsigned(S_TYPE))) <= '1';
+-- process
+-- begin
+--     opcodes_supported(NUM_CORES)(to_integer(unsigned(I_TYPE_LOAD))) <= '1';
+--     opcodes_supported(NUM_CORES)(to_integer(unsigned(S_TYPE))) <= '1';
     
-    for i in NUM_CORES-1 downto 0 loop
-        opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
-        opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
-        opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
-        opcodes_supported(i)(to_integer(unsigned(U_TYPE_AUIPC))) <= '1'; 
-        opcodes_supported(i)(to_integer(unsigned(J_TYPE_JAL))) <= '1'; 
-        opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
-    end loop;
-    -- -- synthesis translate_off
-    wait;
-    -- -- synthesis translate_on
-end process;
+--     for i in NUM_CORES-1 downto 0 loop
+--         opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
+--         opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
+--         opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
+--         opcodes_supported(i)(to_integer(unsigned(U_TYPE_AUIPC))) <= '1'; 
+--         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JAL))) <= '1'; 
+--         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
+--     end loop;
+--     -- -- synthesis translate_off
+--     wait;
+--     -- -- synthesis translate_on
+-- end process;
 
 -- EU0 - MMU
 mmu_fifo_wdata <= rat_index & pc & inst_rdata & reg_rs2 & reg_rs1;
