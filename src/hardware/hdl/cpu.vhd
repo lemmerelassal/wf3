@@ -83,9 +83,11 @@ architecture behavioural of cpu is
 
     signal eu_wb_addr: rat_idx_t(NUM_CORES downto 0) := (others => (others => '0'));
 
+    signal mmu_wb_data : std_logic_vector(31 downto 0);
 
     signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
-    signal eu_wb_fifo_din, eu_wb_fifo_din_r, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES downto 0);
+    signal eu_wb_fifo_din, eu_wb_fifo_din_r, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES-1 downto 0);
+    signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
 
     signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
     signal registerfile_wb_we : std_logic;
@@ -114,8 +116,6 @@ architecture behavioural of cpu is
 
     -- disorganized
     signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
-    signal eu_instruction_valid : std_logic_vector(NUM_CORES-1 downto 0);
-    signal core_toggle_in, core_toggle_out, core_toggle_out_r : std_logic_vector(NUM_CORES-1 downto 0);
     signal opcode : std_logic_vector(6 downto 0);
     signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
     signal rs1_lock_status, rs2_lock_status : std_logic;
@@ -177,7 +177,7 @@ begin
 
 
 
-    fsm: process(registerfile_wb_we, eu_we, registers, eu_wb_fifo_full, rd, rat_index_fifo_initialized, fifos_initialized, state, pc, opcode, rs1_lock_status, rs2_lock_status, reg_rs1,reg_rs2, inst_rdata, do_writeback, locks, mmu_fifo_full, funct3, eu_busy, register_allocation_table)
+    fsm: process(eu_we, registers, eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata, locks, eu_busy, register_allocation_table)
     begin
         n_state <= state;
         n_pc <= pc;
@@ -326,7 +326,7 @@ begin
     end loop;
 end process;
 
-process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -352,11 +352,17 @@ begin
                 n_wb_state <= 0;
                 eu_wb_fifo_re(4 downto 0) <= not eu_wb_fifo_empty(4 downto 0);
             end if;
-        when 0 to 4 =>
+        when 0 to 3 =>
             fifos_initialized <= '1';
             registerfile_wb_we <= not eu_wb_fifo_empty_r(wb_state);
             registerfile_wb_wdata <= eu_wb_fifo_dout(wb_state)(31 downto 0);
             registerfile_wb_waddr <= eu_wb_fifo_dout(wb_state)(38 downto 32);
+            n_wb_state <= wb_state + 1;
+        when 4 =>
+            fifos_initialized <= '1';
+            registerfile_wb_we <= not eu_wb_fifo_empty_r(wb_state);
+            registerfile_wb_wdata <= mmu_wb_fifo_dout(31 downto 0);
+            registerfile_wb_waddr <= mmu_wb_fifo_dout(38 downto 32);
             n_wb_state <= wb_state + 1;
         -- when 4 =>
         --     fifos_initialized <= '1';
@@ -444,7 +450,7 @@ begin
     end if;
 end process;
 
-process(rst,slow_clk, cti_fast) --clk)--,eu_clk)
+process(rst,slow_clk) --clk)--,eu_clk)
 begin
     
         if (rst = '1') then
@@ -466,6 +472,8 @@ begin
             --eu_wb_fifo_we <= (others => '0');
 
             eu_wb_fifo_we_r <= (others => '0');
+            eu_wb_fifo_din_r <= (others => (others => '0'));
+            mmu_wb_data <= (others => '0');
         elsif rising_edge(slow_clk) then --clk) then --eu_clk(i)) then
 
             eu_wb_fifo_we_r <= eu_wb_fifo_we;
@@ -490,14 +498,14 @@ begin
                 eu_wb_data(i) <= eu_result(i);
             end loop;
 
-            eu_wb_data(NUM_CORES) <= data_rdata;
+            mmu_wb_data <= data_rdata;
             if(mmu_funct3(2) = '0') then
                 case mmu_funct3(1 downto 0) is
                     when "00" =>
-                        eu_wb_data(NUM_CORES)(31 downto 8) <= (others => data_rdata(7));
+                        mmu_wb_data(31 downto 8) <= (others => data_rdata(7));
         
                     when "01" =>
-                        eu_wb_data(NUM_CORES)(31 downto 16) <= (others => data_rdata(15));
+                        mmu_wb_data(31 downto 16) <= (others => data_rdata(15));
         
                     when "11" =>
                         --decode_error <= '1';
@@ -511,7 +519,7 @@ begin
         end if;
 end process;
 
-process(core_toggle_out, core_toggle_out_r, core_toggle_in, eu_instruction_valid, mmu_fifo_full, eu_instruction_valid_slow, cti_fast, cti_slow, cto_slow, ctwb_slow) --, result_r) -- all but MMU
+process(mmu_fifo_full, eu_instruction_valid_slow, cti_fast, cti_slow, cto_slow, ctwb_slow) --, result_r) -- all but MMU
 begin
     eu_busy(NUM_CORES) <= mmu_fifo_full;
 
@@ -533,10 +541,10 @@ PORT MAP (
     rst => rst,
     wr_clk => slow_clk,
     rd_clk => clk,
-    din => eu_wb_fifo_din(NUM_CORES),--mmu_wb_fifo_din,
+    din => mmu_fifo_rdata(134 downto 128) & mmu_wb_data,--mmu_wb_fifo_din,
     wr_en => mmu_wb_we,
     rd_en => eu_wb_fifo_re(NUM_CORES),
-    dout => eu_wb_fifo_dout(NUM_CORES),
+    dout => mmu_wb_fifo_dout,
     full => eu_wb_fifo_full(NUM_CORES),
     empty => eu_wb_fifo_empty(NUM_CORES)
     );
@@ -689,7 +697,7 @@ end process;
 eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
 
 
-async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, mmu_fifo_rdata, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
+async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
     variable funct7 : std_logic_vector(6 downto 0);
     variable funct3 : std_logic_vector(2 downto 0);
     variable rs1,rs2,rd : std_logic_vector(4 downto 0);
@@ -703,7 +711,7 @@ begin
             
             --mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & data_rdata;
 
-            eu_wb_fifo_din(NUM_CORES) <=  mmu_fifo_rdata(134 downto 128) & eu_wb_data(NUM_CORES); --eu_wb_addr(NUM_CORES) & eu_wb_data(NUM_CORES);
+            -- eu_wb_fifo_din(NUM_CORES) <=  mmu_fifo_rdata(134 downto 128) & mmu_wb_data; --eu_wb_addr(NUM_CORES) & mmu_wb_data;
 
 
             
