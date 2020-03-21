@@ -88,13 +88,15 @@ architecture behavioural of cpu is
     signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
     signal eu_wb_fifo_din, eu_wb_fifo_din_r, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES-1 downto 0);
     signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
+    signal mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, mmu_wb_fifo_re, mmu_wb_fifo_full : std_logic;
+
 
     signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
     signal registerfile_wb_we : std_logic;
     signal registerfile_wb_wdata : std_logic_vector(31 downto 0);
     signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
-    signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES downto 0);
-    signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES downto 0);
+    signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES-1 downto 0);
+    signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES-1 downto 0);
 
     -- -- Debug
     signal needs_rs1, needs_rs2, do_writeback : std_logic;
@@ -326,7 +328,7 @@ begin
     end loop;
 end process;
 
-process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -334,6 +336,7 @@ begin
     registerfile_wb_waddr <= (others => '0');
     eu_wb_fifo_rst <= '0';
     eu_wb_fifo_re <= (others => '0');
+    mmu_wb_fifo_re <= '0';
 
     fifos_initialized <= '0';
 
@@ -348,9 +351,10 @@ begin
         when 5 =>
             fifos_initialized <= '1';
             set_eu_wb_fifo_empty_r <= '1';
-            if is_all(eu_wb_fifo_empty(4 downto 0),'1') = false then
+            if is_all(mmu_wb_fifo_empty & eu_wb_fifo_empty(3 downto 0),'1') = false then
                 n_wb_state <= 0;
-                eu_wb_fifo_re(4 downto 0) <= not eu_wb_fifo_empty(4 downto 0);
+                eu_wb_fifo_re(3 downto 0) <= not eu_wb_fifo_empty(3 downto 0);
+                mmu_wb_fifo_re <= not mmu_wb_fifo_empty;
             end if;
         when 0 to 3 =>
             fifos_initialized <= '1';
@@ -360,7 +364,7 @@ begin
             n_wb_state <= wb_state + 1;
         when 4 =>
             fifos_initialized <= '1';
-            registerfile_wb_we <= not eu_wb_fifo_empty_r(wb_state);
+            registerfile_wb_we <= not mmu_wb_fifo_empty_r;
             registerfile_wb_wdata <= mmu_wb_fifo_dout(31 downto 0);
             registerfile_wb_waddr <= mmu_wb_fifo_dout(38 downto 32);
             n_wb_state <= wb_state + 1;
@@ -388,11 +392,13 @@ begin
         rat_index_state <= X"20"; --(others => '0');
         locks <= (others => '0');
         eu_wb_fifo_empty_r <= (others => '1');
+        mmu_wb_fifo_empty_r <= '1';
         wb_state <= 6;
     elsif rising_edge(clk) then
 
         if set_eu_wb_fifo_empty_r = '1' then
-            eu_wb_fifo_empty_r <= eu_wb_fifo_empty;
+            eu_wb_fifo_empty_r <=  eu_wb_fifo_empty;
+            mmu_wb_fifo_empty_r <= mmu_wb_fifo_empty;
         end if;
 
         wb_state <= n_wb_state;
@@ -543,10 +549,10 @@ PORT MAP (
     rd_clk => clk,
     din => mmu_fifo_rdata(134 downto 128) & mmu_wb_data,--mmu_wb_fifo_din,
     wr_en => mmu_wb_we,
-    rd_en => eu_wb_fifo_re(NUM_CORES),
+    rd_en => mmu_wb_fifo_re,
     dout => mmu_wb_fifo_dout,
-    full => eu_wb_fifo_full(NUM_CORES),
-    empty => eu_wb_fifo_empty(NUM_CORES)
+    full => mmu_wb_fifo_full,
+    empty => mmu_wb_fifo_empty
     );
 
 gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
