@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="rat_index_fifo_synth_1" LaunchPart="xc7s50csga324-1" LaunchTime="1583938533">
+<GenRun Id="rat_index_fifo_synth_1" LaunchPart="xc7s50csga324-1" LaunchTime="1584528523">
   <File Type="PA-TCL" Name="rat_index_fifo.tcl"/>
   <File Type="REPORTS-TCL" Name="rat_index_fifo_reports.tcl"/>
   <File Type="RDS-RDS" Name="rat_index_fifo.vds"/>

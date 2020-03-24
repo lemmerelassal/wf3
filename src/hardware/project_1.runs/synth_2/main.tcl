@@ -17,8 +17,8 @@ proc create_report { reportName command } {
     send_msg_id runtcl-5 warning "$msg"
   }
 }
+set_param tcl.collectionResultDisplayLimit 0
 set_param chipscope.maxJobs 3
-set_param synth.incrementalSynthesisCache C:/Users/lemme/AppData/Roaming/Xilinx/Vivado/.Xil/Vivado-4016-DESKTOP-7PUGGAC/incrSyn
 set_param xicom.use_bs_reader 1
 set_msg_config -id {Common 17-41} -limit 10000000
 set_msg_config -id {Synth 8-256} -limit 10000
@@ -72,6 +72,11 @@ set_property used_in_synthesis false [get_files -all d:/FPGA/WF3/src/hardware/pr
 set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_v6_2/constraints/ila_impl.xdc]
 set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_v6_2/constraints/ila.xdc]
 set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_0_ooc.xdc]
+
+read_ip -quiet d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xci
+set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xdc]
+set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_clocks.xdc]
+set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_ooc.xdc]
 
 # Mark all dcp files as not used in implementation to prevent them from being
 # stitched into the results of this synthesis run. Any black boxes in the

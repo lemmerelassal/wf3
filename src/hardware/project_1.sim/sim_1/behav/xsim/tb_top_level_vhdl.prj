@@ -1,8 +1,13 @@
 # compile vhdl design source files
 vhdl xil_defaultlib  \
+"../../../../project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0_sim_netlist.vhdl" \
+"../../../../project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.vhdl" \
+"../../../../project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0_sim_netlist.vhdl" \
+"../../../../project_1.srcs/sources_1/ip/ila_0/ila_0_sim_netlist.vhdl" \
+"../../../../project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_sim_netlist.vhdl" \
+"../../../../hdl/mylibrary.vhd" \
 "../../../../hdl/cpu.vhd" \
 "../../../../hdl/gpio.vhd" \
-"../../../../../../../H13D/hdl/mylibrary.vhd" \
 "../../../../hdl/ram.vhd" \
 "../../../../hdl/registerfile.vhd" \
 "../../../../hdl/rom.vhd" \

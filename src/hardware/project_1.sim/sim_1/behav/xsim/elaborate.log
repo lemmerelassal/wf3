@@ -1,6 +1,6 @@
 Vivado Simulator 2019.2
 Copyright 1986-1999, 2001-2019 Xilinx, Inc. All Rights Reserved.
-Running: C:/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe -wto f6f79f9a50384db0a54de869559921f7 --incr --debug typical --relax --mt 2 -L fifo_generator_v13_2_5 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip -L xpm --snapshot tb_top_level_behav xil_defaultlib.tb_top_level xil_defaultlib.glbl -log elaborate.log 
+Running: C:/Xilinx/Vivado/2019.2/bin/unwrapped/win64.o/xelab.exe -wto f6f79f9a50384db0a54de869559921f7 --incr --debug typical --relax --mt 2 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip -L xpm --snapshot tb_top_level_behav xil_defaultlib.tb_top_level xil_defaultlib.glbl -log elaborate.log 
 Using 2 slave threads.
 Starting static elaboration
 Pass Through NonSizing Optimizer
@@ -14,23 +14,20 @@ Compiling package ieee.std_logic_1164
 Compiling package ieee.numeric_std
 Compiling package ieee.std_logic_arith
 Compiling package ieee.std_logic_unsigned
-Compiling package ieee.std_logic_textio
-Compiling package ieee.math_real
-Compiling package synopsys.attributes
-Compiling package ieee.std_logic_misc
-Compiling package fifo_generator_v13_2_5.fifo_generator_v13_2_5_pkg
-Compiling package xpm.vcomponents
 Compiling package unisim.vcomponents
+Compiling package ieee.std_logic_signed
 Compiling package ieee.vital_timing
 Compiling package ieee.vital_primitives
 Compiling package unisim.vpkg
-Compiling package vl.vl_types
+Compiling package ieee.std_logic_textio
+Compiling package ieee.math_real
+Compiling package xil_defaultlib.mylibrary
 Compiling module xil_defaultlib.glbl
-Compiling module unisims_ver.IBUF
-Compiling module unisims_ver.MMCME2_ADV(CLKFBOUT_MULT_F=15.12...
-Compiling module unisims_ver.BUFG
-Compiling module xil_defaultlib.clk_wiz_0_clk_wiz
-Compiling module xil_defaultlib.clk_wiz_0
+Compiling architecture bufg_v of entity unisim.BUFG [bufg_default]
+Compiling architecture ibuf_v of entity unisim.IBUF [\IBUF(1,9)(1,1)(1,4)(1,7)\]
+Compiling architecture mmcme2_adv_v of entity unisim.MMCME2_ADV [\MMCME2_ADV(clkfbout_mult_f=9.12...]
+Compiling architecture structure of entity xil_defaultlib.clk_wiz_0_clk_wiz_0_clk_wiz [clk_wiz_0_clk_wiz_0_clk_wiz_defa...]
+Compiling architecture structure of entity xil_defaultlib.clk_wiz_0 [clk_wiz_0_default]
 Compiling architecture behavioural of entity xil_defaultlib.gpio [gpio_default]
 Compiling architecture behavioral of entity xil_defaultlib.uart [uart_default]
 Compiling architecture behavioural of entity xil_defaultlib.timebase [timebase_default]
@@ -38,23 +35,83 @@ Compiling architecture behavioral of entity xil_defaultlib.block_ram [\block_ram
 Compiling architecture behavioral of entity xil_defaultlib.spimaster [spimaster_default]
 Compiling architecture behavioral of entity xil_defaultlib.i2cmaster [i2cmaster_default]
 Compiling architecture behavioral of entity xil_defaultlib.rom [\rom(1,7)\]
-Compiling module xil_defaultlib.ila_0
-Compiling module fifo_generator_v13_2_5.fifo_generator_v13_2_5_bhv_ver_s...
-Compiling module fifo_generator_v13_2_5.fifo_generator_v13_2_5_CONV_VER(...
-Compiling module fifo_generator_v13_2_5.fifo_generator_vlog_beh(C_COMMON...
-Compiling module xil_defaultlib.rat_index_fifo
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.reset_builtin [\reset_builtin(c_common_clock=0,...]
+Compiling architecture gnd_v of entity unisim.GND [gnd_default]
+Compiling architecture vcc_v of entity unisim.VCC [vcc_default]
+Compiling architecture lut2_v of entity unisim.LUT2 [\LUT2(init="1001")(0,3)\]
+Compiling architecture lut3_v of entity unisim.LUT3 [\LUT3(init="10100110")(0,7)\]
+Compiling architecture lut1_v of entity unisim.LUT1 [\LUT1(init="0001")(0,3)\]
+Compiling architecture fdce_v of entity unisim.FDCE [fdce_default]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="11111111000000001111...]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="11111111111111111111...]
+Compiling architecture structure of entity xil_defaultlib.\rat_index_fifo_updn_cntr__parameterized0\ [\rat_index_fifo_updn_cntr__param...]
+Compiling architecture fdpe_v of entity unisim.FDPE [fdpe_default]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="11111111100010001111...]
+Compiling architecture lut5_v of entity unisim.LUT5 [\LUT5(init="00010000000100000000...]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="00000000000000000000...]
+Compiling architecture structure of entity xil_defaultlib.\rat_index_fifo_updn_cntr__parameterized1\ [\rat_index_fifo_updn_cntr__param...]
+Compiling architecture carry4_v of entity unisim.CARRY4 [carry4_default]
+Compiling architecture lut3_v of entity unisim.LUT3 [\LUT3(init="00001000")(0,7)\]
+Compiling architecture lut3_v of entity unisim.LUT3 [\LUT3(init="10000000")(0,7)\]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_updn_cntr [rat_index_fifo_updn_cntr_default]
+Compiling architecture lut2_v of entity unisim.LUT2 [\LUT2(init="1011")(0,3)\]
+Compiling architecture lut2_v of entity unisim.LUT2 [\LUT2(init="0010")(0,3)\]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_rd_status_flags_sshft [rat_index_fifo_rd_status_flags_s...]
+Compiling architecture lut4_v of entity unisim.LUT4 [\LUT4(init="0010001011010010")(0...]
+Compiling architecture lut1_v of entity unisim.LUT1 [\LUT1(init="0010")(0,3)\]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_wr_status_flags_sshft [rat_index_fifo_wr_status_flags_s...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_logic_sshft [rat_index_fifo_logic_sshft_defau...]
+Compiling architecture srlc16e_v of entity unisim.SRLC16E [\SRLC16E(0,15)\]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper [rat_index_fifo_shft_wrapper_defa...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_0 [rat_index_fifo_shft_wrapper_0_de...]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="00000000111100001010...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_1 [rat_index_fifo_shft_wrapper_1_de...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_2 [rat_index_fifo_shft_wrapper_2_de...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_3 [rat_index_fifo_shft_wrapper_3_de...]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="11111111111111111111...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_4 [rat_index_fifo_shft_wrapper_4_de...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_5 [rat_index_fifo_shft_wrapper_5_de...]
+Compiling architecture lut6_v of entity unisim.LUT6 [\LUT6(init="00000000000000000000...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_wrapper_6 [rat_index_fifo_shft_wrapper_6_de...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_shft_ram [rat_index_fifo_shft_ram_default]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_memory [rat_index_fifo_memory_default]
+Compiling architecture lut3_v of entity unisim.LUT3 [\LUT3(init="11111110")(0,7)\]
+Compiling architecture lut4_v of entity unisim.LUT4 [\LUT4(init="1111111111111110")(0...]
+Compiling architecture fdre_v of entity unisim.FDRE [fdre_default]
+Compiling architecture fdpe_v of entity unisim.FDPE [\FDPE(init='0')\]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_xpm_cdc_async_rst [rat_index_fifo_xpm_cdc_async_rst...]
+Compiling architecture lut5_v of entity unisim.LUT5 [\LUT5(init="11111111111111111111...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_reset_blk_ramfifo [rat_index_fifo_reset_blk_ramfifo...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_fifo_generator_ramfifo [rat_index_fifo_fifo_generator_ra...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_fifo_generator_top [rat_index_fifo_fifo_generator_to...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_fifo_generator_v13_2_5_synth [rat_index_fifo_fifo_generator_v1...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo_fifo_generator_v13_2_5 [rat_index_fifo_fifo_generator_v1...]
+Compiling architecture structure of entity xil_defaultlib.rat_index_fifo [rat_index_fifo_default]
+Compiling architecture lut2_v of entity unisim.LUT2 [\LUT2(init="1110")(0,3)\]
+Compiling architecture fdre_v of entity unisim.FDRE [\FDRE(init='1')\]
+Compiling architecture srl16e_v of entity unisim.SRL16E [\SRL16E(0,15)\]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_reset_builtin [wb_fifo_reset_builtin_default]
 Compiling architecture ff36_internal_vhdl_v of entity unisim.FF36_INTERNAL_VHDL [\FF36_INTERNAL_VHDL(almost_full_...]
 Compiling architecture fifo36e1_v of entity unisim.FIFO36E1 [\FIFO36E1(almost_full_offset="00...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.builtin_prim_v6 [\builtin_prim_v6(c_family="7SERI...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.builtin_extdepth_v6 [\builtin_extdepth_v6(c_family="7...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.builtin_top_v6 [\builtin_top_v6(c_family="7SERIE...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.input_blk [\input_blk(c_common_clock=0,c_di...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.output_blk [\output_blk(c_dout_width=135,c_p...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.fifo_generator_v13_2_5_builtin [\fifo_generator_v13_2_5_builtin(...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.fifo_generator_top [\fifo_generator_top(c_family="vi...]
-Compiling architecture xilinx of entity fifo_generator_v13_2_5.fifo_generator_v13_2_5_synth [\fifo_generator_v13_2_5_synth(c_...]
-Compiling module xil_defaultlib.fifo_generator_0
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_builtin_prim_v6 [wb_fifo_builtin_prim_v6_default]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_builtin_extdepth_v6 [wb_fifo_builtin_extdepth_v6_defa...]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_builtin_top_v6 [wb_fifo_builtin_top_v6_default]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_fifo_generator_v13_2_5_builtin [wb_fifo_fifo_generator_v13_2_5_b...]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_fifo_generator_top [wb_fifo_fifo_generator_top_defau...]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_fifo_generator_v13_2_5_synth [wb_fifo_fifo_generator_v13_2_5_s...]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo_fifo_generator_v13_2_5 [wb_fifo_fifo_generator_v13_2_5_d...]
+Compiling architecture structure of entity xil_defaultlib.wb_fifo [wb_fifo_default]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_reset_builtin [fifo_generator_0_reset_builtin_d...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_builtin_prim_v6_1 [fifo_generator_0_builtin_prim_v6...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_builtin_extdepth_v6 [fifo_generator_0_builtin_extdept...]
+Compiling architecture lut3_v of entity unisim.LUT3 [\LUT3(init="00000010")(0,7)\]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_builtin_prim_v6 [fifo_generator_0_builtin_prim_v6...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_builtin_extdepth_v6_0 [fifo_generator_0_builtin_extdept...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_builtin_top_v6 [fifo_generator_0_builtin_top_v6_...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_fifo_generator_v13_2_5_builtin [fifo_generator_0_fifo_generator_...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_fifo_generator_top [fifo_generator_0_fifo_generator_...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_fifo_generator_v13_2_5_synth [fifo_generator_0_fifo_generator_...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0_fifo_generator_v13_2_5 [fifo_generator_0_fifo_generator_...]
+Compiling architecture structure of entity xil_defaultlib.fifo_generator_0 [fifo_generator_0_default]
 Compiling architecture behavioural of entity xil_defaultlib.cpu [cpu_default]
 Compiling architecture behavioural of entity xil_defaultlib.main [main_default]
 Compiling architecture behavioral of entity xil_defaultlib.tb_top_level

@@ -36,15 +36,15 @@ architecture behavioural of cpu is
     constant bad_instr_result : std_logic_vector(31 downto 0) := X"DEADBEEF";
 
     -- DISPATCHER
-    signal update_pc : std_logic;
     signal state, n_state : state_t;
     signal rs1, rs2, rd : integer range 0 to REG_COUNT-1;
+    signal n_pc_sel : pc_sel_t := PC_ENTRY_POINT;
 
 
     -- constant opcodes_eu := 
     -- EU
     signal eu_busy: std_logic_vector(NUM_CORES downto 0);
-    signal eu_we : std_logic_vector(NUM_CORES downto 0);
+    signal eu_we, eu_we_r : std_logic_vector(NUM_CORES downto 0);
     constant opcodes_supported: opcodes_supported_t(NUM_CORES downto 0) := (
         NUM_CORES => (
             indexToArray(to_integer(unsigned(I_TYPE_LOAD)), 127) or indexToArray(to_integer(unsigned(S_TYPE)),127)
@@ -70,7 +70,7 @@ architecture behavioural of cpu is
 
     -- RAT
     signal register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0); -- 32 entries containing addresses to 128 registers
-    signal rat_index : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) := (others => '0');
+    signal rat_index, rat_index_r : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) := (others => '0');
     signal update_rat : std_logic;
     signal locks : std_logic_vector(NUM_REGS-1 downto 0) := (others => '0'); --lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
     signal registers : word_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
@@ -80,6 +80,9 @@ architecture behavioural of cpu is
 
 
     -- WB FIFO
+
+    signal wb_state, n_wb_state : integer range 0 to 31 := NUM_CORES+2; --6;
+
 
     signal eu_wb_addr: rat_idx_t(NUM_CORES downto 0) := (others => (others => '0'));
 
@@ -106,6 +109,7 @@ architecture behavioural of cpu is
 
 
     -- MMU
+    signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
     signal mmu_state, n_mmu_state : mmu_state_t;
     signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_fifo_we, mmu_wb_we : std_logic;
     signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
@@ -117,25 +121,50 @@ architecture behavioural of cpu is
 
 
     -- disorganized
-    signal eu_wb_data: word_t(NUM_CORES downto 0) := (others => (others => '0'));
+    signal eu_wb_data: word_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
     signal opcode : std_logic_vector(6 downto 0);
-    signal instruction, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+    signal instruction, reg_rs1, reg_rs1_r, reg_rs2, reg_rs2_r : std_logic_vector(31 downto 0);
     signal rs1_lock_status, rs2_lock_status : std_logic;
     signal funct3 : std_logic_vector(2 downto 0);
-    signal set_instruction, awaiting_writeback : std_logic;
+    signal awaiting_writeback : std_logic;
     signal selected : std_logic_vector(127 downto 0) := (others => '0');
     signal i_inst_addr: std_logic_vector(31 downto 0);
+    signal fifos_initialized : std_logic;
+    signal rdy_for_dispatch, unit_selector_valid : std_logic;
+
+    signal pc_r, inst_rdata_r : std_logic_vector(31 downto 0);
+
+
+    signal i_data_addr : std_logic_vector(31 downto 0);
 
 begin
 
+    process(n_pc_sel, pc, inst_rdata, registers, register_allocation_table)
+    begin
+        case n_pc_sel is
+            when PC_ENTRY_POINT =>
+                n_pc <= entry_point;
+            when PC_PLUS_FOUR =>
+                n_pc <= pc + X"00000004";
+            when PC_PLUS_IMM =>
+                n_pc <= pc + decode_imm(inst_rdata);
+            when RS1_PLUS_IMM =>
+                n_pc <= (registers(to_integer(unsigned(register_allocation_table(rs1)))) + decode_imm(inst_rdata)) and X"FFFFFFFE";
+            when others => --PC_PLUS_ZERO =>
+                n_pc <= pc;
+        end case;
+    end process;
+
+    i_data_addr <=  mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
+
     -- i_ila_0: ila_0 PORT MAP(
     --     clk => clk,
-    --     probe0 => (others => '0'),
+    --     probe0 => locks,
     --     probe1 => slow_clk,
     --     probe2 => inst_rdata, probe3 => pc, probe4 => n_pc,
     --     probe5 => (others => '0'), --eu_wb_fifo_we,
     --     probe6 => mmu_fifo_we, probe7 => mmu_fifo_re, probe8 => mmu_fifo_full, probe9 => update_rat,
-    --     probe10 => (others => '0'),--data_addr,
+    --     probe10 => i_data_addr,
     --     probe11 => rst, probe12 => eu_we(0), probe13 => data_rdy, probe14 => data_wack
     -- );
 
@@ -179,34 +208,30 @@ begin
 
 
 
-    fsm: process(eu_we, registers, eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata, locks, eu_busy, register_allocation_table)
+    fsm: process(registers, eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata, locks, eu_busy, register_allocation_table)
+    -- variable n_pc_sel : pc_sel_t; --std_logic_vector(31 downto 0);
     begin
         n_state <= state;
-        n_pc <= pc;
-        set_instruction <= '0';
+        n_pc_sel <= PC_PLUS_ZERO;
         inst_re <= '0';
         err <= '0';
 
         update_rat <= '0';
-        -- eu_we <= (others => '0');
-
         i_inst_addr <= pc;
 
-        update_pc <= '0';
         eu_we <= (others => '0');
 
         case state is
             when INIT =>
-                n_pc <= entry_point;
+                n_pc_sel <= PC_ENTRY_POINT;
                 i_inst_addr <= entry_point;
                 if (rat_index_fifo_initialized = '1') and (is_all(eu_wb_fifo_full,'1') = false) and (fifos_initialized = '1') then
                     n_state <= EXECUTE;
                 end if;
             when EXECUTE =>
-                -- n_state <= FETCH_INSTRUCTION;
-                n_pc <= get_next_pc(inst_rdata, pc,register_allocation_table,locks,registers,eu_busy,opcodes_supported);
-                update_rat <= get_update_rat(inst_rdata,register_allocation_table,locks,eu_busy,opcodes_supported);
-                eu_we <=  get_eu_we(inst_rdata,register_allocation_table,locks,eu_busy,opcodes_supported);
+                    n_pc_sel <= get_next_pc(inst_rdata, pc,register_allocation_table,locks,registers,eu_busy,opcodes_supported);
+                    update_rat <= get_update_rat(inst_rdata,register_allocation_table,locks,eu_busy,opcodes_supported);
+                    eu_we <=  get_eu_we(inst_rdata,register_allocation_table,locks,eu_busy,opcodes_supported);
             when PANIC =>
                 err <= '1';
             when others =>
@@ -216,61 +241,12 @@ begin
 
     
 
-    mmu_fifo_we <= eu_we(NUM_CORES);
+    mmu_fifo_we <= eu_we_r(NUM_CORES);
 
 
 
     translated_rs1 <= register_allocation_table(rs1);
     translated_rs2 <= register_allocation_table(rs2);
-
-
--- process(inst_rdata, state, pc)
--- variable funct7 : std_logic_vector(6 downto 0);
--- variable funct3 : std_logic_vector(2 downto 0);
--- variable rs1,rs2,rd : integer range 0 to 31;
--- variable rs1_translated, rs2_translated : integer range 0 to 127;
--- variable opcode : std_logic_vector(6 downto 0);
-
--- variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
--- begin
-
---     funct7 := inst_rdata(31 downto 25);
---     rs2 := to_integer(unsigned(inst_rdata(24 downto 20)));
---     rs1 := to_integer(unsigned(inst_rdata(19 downto 15)));
---     funct3 := inst_rdata(14 downto 12);
---     rd := to_integer(unsigned(inst_rdata(11 downto 7)));
---     opcode := inst_rdata(6 downto 0);
-    
---     rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
---     rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
-
---     eu_we <= (others => '0');
---     --update_rat <= '0';
-
---     if pc = X"80010208" then
---         report "hello";
---     end if;
-
-
---     if (((use_rs1(inst_rdata) = '1') and (locks(rs1_translated) = '0')) or (use_rs1(inst_rdata) = '0'))
---     and (((use_rs2(inst_rdata) = '1') and (locks(rs2_translated) = '0')) or (use_rs2(inst_rdata) = '0'))
---     -- and (((use_rd(inst_rdata) = '1') and (rd /= 0)) or (opcode = S_TYPE))
---     and state = EXECUTE then
---         for i in 0 to NUM_CORES loop
---             if eu_busy(i) = '0' then
---                 if opcodes_supported(i)(to_integer(unsigned(inst_rdata(6 downto 0)))) = '1' then
-
-
---                     eu_we(i) <=  do_enqueue(inst_rdata); --use_rd(inst_rdata); --'1';
---                     --update_rat <= use_rd(inst_rdata);
---                     exit;
---                 end if;
---             end if;
---         end loop;
---     end if;
--- end process;
-
---update_rat <= '1' when (is_all(eu_we, '0') = false) and (inst_rdata(6 downto 0) /= S_TYPE) else '0';
 
 process(rs1, rs2, rd, register_allocation_table, locks, rat_index_state, update_rat, register_allocation_table,rat_index_fifo_full)
 begin
@@ -328,7 +304,7 @@ begin
     end loop;
 end process;
 
-process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, eu_wb_fifo_dout)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -343,26 +319,32 @@ begin
     n_wb_state <= wb_state;
 
     case wb_state is
-        when 6 to 30 =>
+        -- when 6 to 30 =>
+        when NUM_CORES+2 to NUM_CORES+26 =>
             eu_wb_fifo_rst <= '1';
             n_wb_state <= wb_state + 1;
-        when 31 =>
-            n_wb_state <= 5;
-        when 5 =>
+        -- when 31 =>
+        when NUM_CORES+27 =>
+            -- n_wb_state <= 5;
+            n_wb_state <= NUM_CORES+1;
+        -- when 5 =>
+        when NUM_CORES+1 =>
             fifos_initialized <= '1';
             set_eu_wb_fifo_empty_r <= '1';
-            if is_all(mmu_wb_fifo_empty & eu_wb_fifo_empty(3 downto 0),'1') = false then
+            if is_all(mmu_wb_fifo_empty & eu_wb_fifo_empty(NUM_CORES-1 downto 0),'1') = false then
                 n_wb_state <= 0;
-                eu_wb_fifo_re(3 downto 0) <= not eu_wb_fifo_empty(3 downto 0);
+                eu_wb_fifo_re(NUM_CORES-1 downto 0) <= not eu_wb_fifo_empty(NUM_CORES-1 downto 0);
                 mmu_wb_fifo_re <= not mmu_wb_fifo_empty;
             end if;
-        when 0 to 3 =>
+        -- when 0 to 3 =>
+        when 0 to NUM_CORES-1 =>
             fifos_initialized <= '1';
             registerfile_wb_we <= not eu_wb_fifo_empty_r(wb_state);
             registerfile_wb_wdata <= eu_wb_fifo_dout(wb_state)(31 downto 0);
             registerfile_wb_waddr <= eu_wb_fifo_dout(wb_state)(38 downto 32);
             n_wb_state <= wb_state + 1;
-        when 4 =>
+        -- when 4 =>
+        when NUM_CORES =>
             fifos_initialized <= '1';
             registerfile_wb_we <= not mmu_wb_fifo_empty_r;
             registerfile_wb_wdata <= mmu_wb_fifo_dout(31 downto 0);
@@ -372,9 +354,30 @@ begin
         --     fifos_initialized <= '1';
         --     n_wb_state <= wb_state + 1;
         when others =>
-            n_wb_state <= 6;
+            -- n_wb_state <= 6;
+            n_wb_state <= NUM_CORES+2;
     end case;
 end process;
+
+process(rst,clk)
+begin
+    if rst = '1' then
+        pc_r <= entry_point;
+        eu_we_r <= (others => '0');
+        rat_index_r <= (others => '0');
+        inst_rdata_r <= (others => '0');
+        reg_rs2_r <= (others => '0');
+        reg_rs1_r <= (others => '0');
+    elsif rising_edge(clk) then
+        pc_r <= pc;
+        eu_we_r <= eu_we;
+        rat_index_r <= rat_index;
+        inst_rdata_r <= inst_rdata;
+        reg_rs2_r <= reg_rs2;
+        reg_rs1_r <= reg_rs1;
+    end if;
+end process;
+
 
 process(rst, clk)--, use_rd(instruction) = '1' then --update_rat)
 begin
@@ -393,7 +396,7 @@ begin
         locks <= (others => '0');
         eu_wb_fifo_empty_r <= (others => '1');
         mmu_wb_fifo_empty_r <= '1';
-        wb_state <= 6;
+        wb_state <= NUM_CORES+2;
     elsif rising_edge(clk) then
 
         if set_eu_wb_fifo_empty_r = '1' then
@@ -406,24 +409,17 @@ begin
 
         rat_index_state <= n_rat_index_state;
 
-        pc <= n_pc;
-        -- if update_pc = '1' then --state = FETCH_INSTRUCTION then
-        --     pc <= get_next_pc(instruction, pc,register_allocation_table,locks,registers,eu_busy,opcodes_supported);
+        -- if pc_stable = '1' then
+            pc <= n_pc;
         -- end if;
-
-
-        if set_instruction = '1' then
-            instruction <= inst_rdata;
-        end if;
 
         state <= n_state;
 
 
         if update_rat = '1' then
             register_allocation_table(rd) <= rat_index;
-            rat_index <= rat_index_fifo_dout; --rat_index + rat_idx_addone;
+            rat_index <= rat_index_fifo_dout;
         end if;
-        --rat_index <= n_rat_index;
 
         for i in 0 to NUM_REGS-1 loop
 
@@ -447,7 +443,7 @@ begin
         cti_fast <= (others => '0');
     elsif rising_edge(clk) then
         for i in 0 to NUM_CORES-1 loop
-            if eu_we(i) = '1' then
+            if eu_we_r(i) = '1' then
                 if cti_fast(i) = cti_slow(i) then
                     cti_fast(i) <= not cti_fast(i);
                 end if;
@@ -472,16 +468,13 @@ begin
             eu_pc_slow <= (others => (others => '0'));
             eu_instruction_slow <= (others => (others => '0'));
             eu_instruction_valid_slow <= (others => '0');
-
-            --result_r <= (others => (others => '0'));
             eu_wb_data <= (others => (others => '0'));
-            --eu_wb_fifo_we <= (others => '0');
-
             eu_wb_fifo_we_r <= (others => '0');
             eu_wb_fifo_din_r <= (others => (others => '0'));
             mmu_wb_data <= (others => '0');
-        elsif rising_edge(slow_clk) then --clk) then --eu_clk(i)) then
-
+            mmu_state <= FETCH_FROM_FIFO;
+        elsif rising_edge(slow_clk) then
+            mmu_state <= n_mmu_state;
             eu_wb_fifo_we_r <= eu_wb_fifo_we;
             eu_wb_fifo_din_r <= eu_wb_fifo_din;
 
@@ -496,13 +489,7 @@ begin
             eu_pc_slow <= eu_pc_fast;
             eu_instruction_slow <= eu_instruction_fast;
             eu_instruction_valid_slow <= eu_instruction_valid_fast;
-
-            for i in 0 to NUM_CORES-1 loop
-                -- core_toggle_out(i) <= core_toggle_in(i);
-                -- core_toggle_out_r(i) <= core_toggle_out(i);
-                --result_r(i) <= result(i);
-                eu_wb_data(i) <= eu_result(i);
-            end loop;
+            eu_wb_data <= eu_result;
 
             mmu_wb_data <= data_rdata;
             if(mmu_funct3(2) = '0') then
@@ -525,7 +512,7 @@ begin
         end if;
 end process;
 
-process(mmu_fifo_full, eu_instruction_valid_slow, cti_fast, cti_slow, cto_slow, ctwb_slow) --, result_r) -- all but MMU
+process(mmu_fifo_full, eu_instruction_valid_slow, cti_fast, cti_slow, cto_slow, ctwb_slow, eu_we_r) --, result_r) -- all but MMU
 begin
     eu_busy(NUM_CORES) <= mmu_fifo_full;
 
@@ -536,18 +523,19 @@ begin
         end if;
 
         eu_busy(i) <= '1';
-        if is_all_equal(cti_fast(i) & cti_slow(i) & cto_slow(i) & ctwb_slow(i)) then
+        if is_all_equal(cti_fast(i) & cti_slow(i) & cto_slow(i) & ctwb_slow(i)) and (eu_we_r(i) = '0') then
             eu_busy(i) <= '0';
         end if;
     end loop;
 end process;
 
+mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & mmu_wb_data;
 i_mmu_wb_fifo : wb_fifo
 PORT MAP (
     rst => rst,
     wr_clk => slow_clk,
     rd_clk => clk,
-    din => mmu_fifo_rdata(134 downto 128) & mmu_wb_data,--mmu_wb_fifo_din,
+    din => mmu_wb_fifo_din,
     wr_en => mmu_wb_we,
     rd_en => mmu_wb_fifo_re,
     dout => mmu_wb_fifo_dout,
@@ -570,26 +558,8 @@ gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
         );
     end generate gen_wb_fifo;
 
--- process
--- begin
---     opcodes_supported(NUM_CORES)(to_integer(unsigned(I_TYPE_LOAD))) <= '1';
---     opcodes_supported(NUM_CORES)(to_integer(unsigned(S_TYPE))) <= '1';
-    
---     for i in NUM_CORES-1 downto 0 loop
---         opcodes_supported(i)(to_integer(unsigned(R_TYPE))) <= '1';
---         opcodes_supported(i)(to_integer(unsigned(I_TYPE))) <= '1'; 
---         opcodes_supported(i)(to_integer(unsigned(U_TYPE_LUI))) <= '1'; 
---         opcodes_supported(i)(to_integer(unsigned(U_TYPE_AUIPC))) <= '1'; 
---         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JAL))) <= '1'; 
---         opcodes_supported(i)(to_integer(unsigned(J_TYPE_JALR))) <= '1';
---     end loop;
---     -- -- synthesis translate_off
---     wait;
---     -- -- synthesis translate_on
--- end process;
-
 -- EU0 - MMU
-mmu_fifo_wdata <= rat_index & pc & inst_rdata & reg_rs2 & reg_rs1;
+mmu_fifo_wdata <= rat_index_r & pc_r & inst_rdata_r & reg_rs2_r & reg_rs1_r;
 
 --eu_instruction_valid(0) <= '1';
 
@@ -608,15 +578,6 @@ mmu_fifo_wdata <= rat_index & pc & inst_rdata & reg_rs2 & reg_rs1;
 --        rd_rst_busy => 
     );
 
-
-sync_eu0: process(rst,slow_clk)
-begin
-    if rst = '1' then
-        mmu_state <= FETCH_FROM_FIFO;
-      elsif rising_edge(slow_clk) then
-        mmu_state <= n_mmu_state;
-      end if;
-end process;
 
 -- to do: wire eu_instruction(0), eu_reg_rs1, eu_reg_rs2 to mmu_fifo_rdata
 --eu_reg_rs1(0) <= mmu_fifo_rdata(31 downto 0);
@@ -688,13 +649,13 @@ begin
         end loop;
     elsif rising_edge(clk) then -- do not change!
         for i in 0 to NUM_CORES-1 loop
-            if eu_we(i) = '1' then
-                eu_reg_rs1_fast(i) <= reg_rs1;
-                eu_reg_rs2_fast(i) <= reg_rs2;
-                eu_rd_fast(i) <= rat_index;
-                eu_pc_fast(i) <= pc;
-                eu_instruction_fast(i) <= inst_rdata;
-                eu_instruction_valid_fast(i) <= requires_dispatch(inst_rdata);
+            if eu_we_r(i) = '1' then
+                eu_reg_rs1_fast(i) <= reg_rs1_r;
+                eu_reg_rs2_fast(i) <= reg_rs2_r;
+                eu_rd_fast(i) <= rat_index_r;
+                eu_pc_fast(i) <= pc_r;
+                eu_instruction_fast(i) <= inst_rdata_r;
+                eu_instruction_valid_fast(i) <= requires_dispatch(inst_rdata_r);
             end if;
         end loop;
     end if;
@@ -710,16 +671,6 @@ async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, eu_
     variable opcode : std_logic_vector(6 downto 0);
     variable imm : std_logic_vector(31 downto 0);
 begin
-
-        -- if rst = '1' then
-        --     eu_result(1) <= (others => '0');
-        -- elsif rising_edge(clk) then
-            
-            --mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & data_rdata;
-
-            -- eu_wb_fifo_din(NUM_CORES) <=  mmu_fifo_rdata(134 downto 128) & mmu_wb_data; --eu_wb_addr(NUM_CORES) & mmu_wb_data;
-
-
             
 
     for i in 0 to NUM_CORES-1 loop

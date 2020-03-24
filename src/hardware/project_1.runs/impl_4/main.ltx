@@ -810,19 +810,24 @@
                                 "direction": "IN",
                                 "isVector": true,
                                 "leftIndex": 0,
-                                "rightIndex": 1,
+                                "rightIndex": 3,
                                 "portIndex": 5,
                                 "nets": [
                                     {
-                                        "name": "i_cpu/rf_wb_we",
+                                        "name": "i_cpu/eu_wb_we",
                                         "isBus": true,
                                         "subnets": [
                                             {
-                                                "name": "i_cpu/rf_wb_we[1]"
+                                                "name": "i_cpu/eu_wb_we[3]"
                                             },
                                             {
-                                                "name": "i_cpu/rf_wb_we[0]",
-                                                "parentNetId": 225
+                                                "name": "i_cpu/eu_wb_we[2]"
+                                            },
+                                            {
+                                                "name": "i_cpu/eu_wb_we[1]"
+                                            },
+                                            {
+                                                "name": "i_cpu/eu_wb_we[0]"
                                             }
                                         ]
                                     }
@@ -839,13 +844,8 @@
                                 "portIndex": 6,
                                 "nets": [
                                     {
-                                        "name": "i_cpu/fifo_we_1",
-                                        "isBus": true,
-                                        "subnets": [
-                                            {
-                                                "name": "i_cpu/fifo_we_1[0]"
-                                            }
-                                        ]
+                                        "name": "i_cpu/mmu_fifo_we",
+                                        "isBus": false
                                     }
                                 ]
                             },
@@ -1024,7 +1024,7 @@
                                     {
                                         "name": "i_cpu/rst",
                                         "isBus": false,
-                                        "parentNetId": 262
+                                        "parentNetId": 264
                                     }
                                 ]
                             },
@@ -1039,11 +1039,11 @@
                                 "portIndex": 12,
                                 "nets": [
                                     {
-                                        "name": "i_cpu/fifo_we",
+                                        "name": "i_cpu/eu_fifo_we",
                                         "isBus": true,
                                         "subnets": [
                                             {
-                                                "name": "i_cpu/fifo_we[1]"
+                                                "name": "i_cpu/eu_fifo_we[0]"
                                             }
                                         ]
                                     }
@@ -1086,30 +1086,7 @@
                 ],
                 "parent_nets": [
                     {
-                        "id": 225,
-                        "name": "i_cpu/rf_wb_we[0]",
-                        "state_reg": [
-                            {
-                                "name": "i_cpu/FSM_onehot_mmu_state_reg[2]",
-                                "states": [
-                                    {
-                                        "name": "execute",
-                                        "val": "010"
-                                    },
-                                    {
-                                        "name": "fetch_from_fifo",
-                                        "val": "001"
-                                    },
-                                    {
-                                        "name": "writeback",
-                                        "val": "100"
-                                    }
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        "id": 262,
+                        "id": 264,
                         "name": "rst",
                         "state_reg": [
                             {

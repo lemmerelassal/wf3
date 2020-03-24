@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Mar 17 16:43:33 2020
+| Date         : Tue Mar 17 23:48:51 2020
 | Host         : DESKTOP-7PUGGAC running 64-bit major release  (build 9200)
 | Command      : report_utilization -file main_utilization_synth.rpt -pb main_utilization_synth.pb
 | Design       : main
@@ -30,14 +30,14 @@ Table of Contents
 +-------------------------+-------+-------+-----------+-------+
 |        Site Type        |  Used | Fixed | Available | Util% |
 +-------------------------+-------+-------+-----------+-------+
-| Slice LUTs*             | 17477 |     0 |     32600 | 53.61 |
-|   LUT as Logic          | 17477 |     0 |     32600 | 53.61 |
+| Slice LUTs*             | 27622 |     0 |     32600 | 84.73 |
+|   LUT as Logic          | 27622 |     0 |     32600 | 84.73 |
 |   LUT as Memory         |     0 |     0 |      9600 |  0.00 |
-| Slice Registers         |  5197 |     0 |     65200 |  7.97 |
-|   Register as Flip Flop |  5190 |     0 |     65200 |  7.96 |
-|   Register as Latch     |     7 |     0 |     65200 |  0.01 |
-| F7 Muxes                |  1685 |     0 |     16300 | 10.34 |
-| F8 Muxes                |   420 |     0 |      8150 |  5.15 |
+| Slice Registers         |  5792 |     0 |     65200 |  8.88 |
+|   Register as Flip Flop |  5792 |     0 |     65200 |  8.88 |
+|   Register as Latch     |     0 |     0 |     65200 |  0.00 |
+| F7 Muxes                |  1717 |     0 |     16300 | 10.53 |
+| F8 Muxes                |   405 |     0 |      8150 |  4.97 |
 +-------------------------+-------+-------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
 
@@ -54,10 +54,10 @@ Table of Contents
 | 0     |            _ |         Set |            - |
 | 0     |            _ |       Reset |            - |
 | 0     |          Yes |           - |            - |
-| 29    |          Yes |           - |          Set |
-| 4912  |          Yes |           - |        Reset |
+| 50    |          Yes |           - |          Set |
+| 5742  |          Yes |           - |        Reset |
 | 0     |          Yes |         Set |            - |
-| 256   |          Yes |       Reset |            - |
+| 0     |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -146,21 +146,19 @@ Table of Contents
 +----------+-------+---------------------+
 | Ref Name |  Used | Functional Category |
 +----------+-------+---------------------+
-| LUT6     | 11710 |                 LUT |
-| FDCE     |  4905 |        Flop & Latch |
-| LUT3     |  4762 |                 LUT |
-| LUT5     |  2136 |                 LUT |
-| MUXF7    |  1685 |               MuxFx |
-| LUT4     |  1077 |                 LUT |
-| LUT2     |   422 |                 LUT |
-| MUXF8    |   420 |               MuxFx |
-| FDRE     |   256 |        Flop & Latch |
-| LUT1     |   241 |                 LUT |
-| CARRY4   |   152 |          CarryLogic |
-| FDPE     |    29 |        Flop & Latch |
+| LUT6     | 15738 |                 LUT |
+| LUT5     |  8750 |                 LUT |
+| FDCE     |  5742 |        Flop & Latch |
+| LUT4     |  2119 |                 LUT |
+| MUXF7    |  1717 |               MuxFx |
+| LUT3     |  1635 |                 LUT |
+| LUT2     |   852 |                 LUT |
+| MUXF8    |   405 |               MuxFx |
+| CARRY4   |   294 |          CarryLogic |
+| LUT1     |   280 |                 LUT |
+| FDPE     |    50 |        Flop & Latch |
 | RAMB36E1 |    16 |        Block Memory |
 | OBUFT    |    13 |                  IO |
-| LDCE     |     7 |        Flop & Latch |
 | IBUF     |     7 |                  IO |
 | OBUF     |     1 |                  IO |
 +----------+-------+---------------------+

@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date             : Tue Mar 17 17:09:02 2020
+| Date             : Wed Mar 18 00:20:07 2020
 | Host             : DESKTOP-7PUGGAC running 64-bit major release  (build 9200)
 | Command          : report_power -file main_power_routed.rpt -pb main_power_summary_routed.pb -rpx main_power_routed.rpx
 | Design           : main
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.336        |
+| Total On-Chip Power (W)  | 0.228        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.263        |
+| Dynamic (W)              | 0.155        |
 | Device Static (W)        | 0.073        |
 | Effective TJA (C/W)      | 4.9          |
-| Max Ambient (C)          | 83.3         |
-| Junction Temperature (C) | 26.7         |
+| Max Ambient (C)          | 83.9         |
+| Junction Temperature (C) | 26.1         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,21 +52,21 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.025 |        7 |       --- |             --- |
-| Slice Logic              |     0.044 |    33627 |       --- |             --- |
-|   LUT as Logic           |     0.042 |    19273 |     32600 |           59.12 |
-|   F7/F8 Muxes            |    <0.001 |     2166 |     32600 |            6.64 |
-|   CARRY4                 |    <0.001 |      210 |      8150 |            2.58 |
-|   LUT as Shift Register  |    <0.001 |      330 |      9600 |            3.44 |
-|   Register               |    <0.001 |     8305 |     65200 |           12.74 |
+| Clocks                   |     0.032 |        7 |       --- |             --- |
+| Slice Logic              |     0.004 |    43348 |       --- |             --- |
+|   LUT as Logic           |     0.003 |    29846 |     32600 |           91.55 |
+|   CARRY4                 |    <0.001 |      352 |      8150 |            4.32 |
+|   Register               |    <0.001 |     8908 |     65200 |           13.66 |
+|   F7/F8 Muxes            |    <0.001 |     2163 |     32600 |            6.63 |
+|   LUT as Shift Register  |    <0.001 |      332 |      9600 |            3.46 |
 |   LUT as Distributed RAM |    <0.001 |       24 |      9600 |            0.25 |
-|   Others                 |     0.000 |      367 |       --- |             --- |
-| Signals                  |     0.081 |    23198 |       --- |             --- |
+|   Others                 |     0.000 |      365 |       --- |             --- |
+| Signals                  |     0.006 |    32569 |       --- |             --- |
 | Block RAM                |     0.008 |     25.5 |        75 |           34.00 |
 | MMCM                     |     0.105 |        1 |         5 |           20.00 |
 | I/O                      |    <0.001 |       19 |       210 |            9.05 |
 | Static Power             |     0.073 |          |           |                 |
-| Total                    |     0.336 |          |           |                 |
+| Total                    |     0.228 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -76,7 +76,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.168 |       0.157 |      0.011 |
+| Vccint    |       1.000 |     0.060 |       0.049 |      0.010 |
 | Vccaux    |       1.800 |     0.071 |       0.058 |      0.013 |
 | Vcco33    |       3.300 |     0.001 |       0.000 |      0.001 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -147,13 +147,13 @@ Table of Contents
 +--------------------------+-----------+
 | Name                     | Power (W) |
 +--------------------------+-----------+
-| main                     |     0.263 |
-|   dbg_hub                |     0.002 |
-|     inst                 |     0.002 |
-|       BSCANID.u_xsdbm_id |     0.002 |
+| main                     |     0.155 |
+|   dbg_hub                |     0.003 |
+|     inst                 |     0.003 |
+|       BSCANID.u_xsdbm_id |     0.003 |
 |   i_clk_wiz_0            |     0.105 |
 |     inst                 |     0.105 |
-|   i_cpu                  |     0.070 |
+|   i_cpu                  |     0.039 |
 |     i_ila_0              |     0.016 |
 |       inst               |     0.016 |
 |   i_ram                  |     0.002 |

@@ -1,0 +1,1317 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Tue Mar 24 02:28:55 2020
+# Process ID: 66044
+# Current directory: D:/FPGA/WF3/src/hardware/project_1.runs/impl_3
+# Command line: vivado.exe -log main.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source main.tcl -notrace
+# Log file: D:/FPGA/WF3/src/hardware/project_1.runs/impl_3/main.vdi
+# Journal file: D:/FPGA/WF3/src/hardware/project_1.runs/impl_3\vivado.jou
+#-----------------------------------------------------------
+source main.tcl -notrace
+Command: link_design -top main -part xc7s50csga324-1
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+INFO: [Project 1-454] Reading design checkpoint 'd:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.dcp' for cell 'i_clk_wiz_0'
+INFO: [Project 1-454] Reading design checkpoint 'd:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.dcp' for cell 'i_cpu/gen_wb_fifo[0].i_eu_wb_fifo'
+INFO: [Project 1-454] Reading design checkpoint 'd:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0.dcp' for cell 'i_cpu/i_fifo_mmu'
+INFO: [Project 1-454] Reading design checkpoint 'd:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.dcp' for cell 'i_cpu/i_rat_index_fifo'
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.175 . Memory (MB): peak = 747.113 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 3319 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+WARNING: [Netlist 29-101] Netlist 'main' is not ideal for floorplanning, since the cellview 'cpu' contains a large number of primitives.  Please consider enabling hierarchy in synthesis if you want to do floorplanning.
+INFO: [Project 1-479] Netlist was created with Vivado 2019.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Opt 31-35] Removing redundant IBUF, i_clk_wiz_0/inst/clkin1_ibufg, from the path connected to top-level port: CLK100MHZ 
+Resolution: The tool has removed redundant IBUF. To resolve this warning, check for redundant IBUF in the input design.
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'i_clk_wiz_0/CLK100MHZ' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0.xdc] for cell 'i_cpu/i_fifo_mmu/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0.xdc] for cell 'i_cpu/i_fifo_mmu/U0'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xdc] for cell 'i_cpu/i_rat_index_fifo/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xdc] for cell 'i_cpu/i_rat_index_fifo/U0'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0_board.xdc] for cell 'i_clk_wiz_0/inst'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0_board.xdc] for cell 'i_clk_wiz_0/inst'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc] for cell 'i_clk_wiz_0/inst'
+INFO: [Timing 38-35] Done setting XDC timing constraints. [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc:57]
+INFO: [Timing 38-2] Deriving generated clocks [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc:57]
+get_clocks: Time (s): cpu = 00:00:09 ; elapsed = 00:00:09 . Memory (MB): peak = 1356.789 ; gain = 486.527
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc] for cell 'i_clk_wiz_0/inst'
+CRITICAL WARNING: [Designutils 20-1280] Could not find module 'ila_0'. The XDC file d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_v6_2/constraints/ila_impl.xdc will not be read for any cell of this module.
+CRITICAL WARNING: [Designutils 20-1280] Could not find module 'ila_0'. The XDC file d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_v6_2/constraints/ila.xdc will not be read for any cell of this module.
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xdc] for cell 'i_cpu/gen_wb_fifo[0].i_eu_wb_fifo/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xdc] for cell 'i_cpu/gen_wb_fifo[0].i_eu_wb_fifo/U0'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xdc] for cell 'i_cpu/i_mmu_wb_fifo/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xdc] for cell 'i_cpu/i_mmu_wb_fifo/U0'
+Parsing XDC File [D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc]
+Finished Parsing XDC File [D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc]
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0_clocks.xdc] for cell 'i_cpu/i_fifo_mmu/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/fifo_generator_0/fifo_generator_0_clocks.xdc] for cell 'i_cpu/i_fifo_mmu/U0'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_clocks.xdc] for cell 'i_cpu/gen_wb_fifo[0].i_eu_wb_fifo/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_clocks.xdc] for cell 'i_cpu/gen_wb_fifo[0].i_eu_wb_fifo/U0'
+Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_clocks.xdc] for cell 'i_cpu/i_mmu_wb_fifo/U0'
+Finished Parsing XDC File [d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo_clocks.xdc] for cell 'i_cpu/i_mmu_wb_fifo/U0'
+Sourcing Tcl File [C:/Xilinx/Vivado/2019.2/data/ip/xpm/xpm_cdc/tcl/xpm_cdc_async_rst.tcl] for cell 'i_cpu/i_rat_index_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst'
+Finished Sourcing Tcl File [C:/Xilinx/Vivado/2019.2/data/ip/xpm/xpm_cdc/tcl/xpm_cdc_async_rst.tcl] for cell 'i_cpu/i_rat_index_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst'
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1356.789 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 2 instances
+
+13 Infos, 3 Warnings, 2 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 1356.789 ; gain = 923.184
+INFO: [Common 17-600] The following parameters have non-default value.
+tcl.collectionResultDisplayLimit
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.673 . Memory (MB): peak = 1356.789 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 15b9ca73f
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.695 . Memory (MB): peak = 1365.754 ; gain = 8.965
+
+Starting Logic Optimization Task
+
+Phase 1 Retarget
+INFO: [Opt 31-138] Pushed 5 inverter(s) to 10 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 1 Retarget | Checksum: 1f7109ea7
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 48 cells
+INFO: [Opt 31-1021] In phase Retarget, 10 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 2 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 2 Constant propagation | Checksum: 240ba6a70
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-389] Phase Constant propagation created 43 cells and removed 98 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 8 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 3 Sweep
+Phase 3 Sweep | Checksum: 1ea35107c
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 28 cells
+INFO: [Opt 31-1021] In phase Sweep, 17 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 BUFG optimization
+INFO: [Opt 31-194] Inserted BUFG CLK100MHZ_IBUF_BUFG_inst to drive 5331 load(s) on clock net CLK100MHZ_IBUF_BUFG
+INFO: [Opt 31-193] Inserted 1 BUFG(s) on clock nets
+INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common MMCM/DPLL/XPLL driver.
+INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common driver.
+INFO: [Opt 31-1092] Phase BUFG optimization transformed 0 BUFG(s) to MBUFG(s).
+Phase 4 BUFG optimization | Checksum: 27d6d6c4d
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-662] Phase BUFG optimization created 1 cells of which 1 are BUFGs and removed 0 cells.
+
+Phase 5 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 5 Shift Register Optimization | Checksum: 27d6d6c4d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 6 Post Processing Netlist
+Phase 6 Post Processing Netlist | Checksum: 27d6d6c4d
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1552.348 ; gain = 0.000
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 9 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               0  |              48  |                                             10  |
+|  Constant propagation         |              43  |              98  |                                              8  |
+|  Sweep                        |               0  |              28  |                                             17  |
+|  BUFG optimization            |               1  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              9  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.060 . Memory (MB): peak = 1552.348 ; gain = 0.000
+Ending Logic Optimization Task | Checksum: 28c420d61
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 1552.348 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-8.777 | TNS=-4489.131 |
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 16 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 16 newly gated: 8 Total Ports: 32
+Number of Flops added for Enable Generation: 1
+
+Ending PowerOpt Patch Enables Task | Checksum: 24dd4077d
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.187 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 24dd4077d
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 1747.082 ; gain = 194.734
+
+Starting Final Cleanup Task
+
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common MMCM/DPLL/XPLL driver.
+INFO: [Opt 31-1112] Starts optimizing BUFG(s) with a common driver.
+INFO: [Opt 31-1092] Phase BUFG optimization transformed 0 BUFG(s) to MBUFG(s).
+Ending Logic Optimization Task | Checksum: 1dd43b52e
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Ending Final Cleanup Task | Checksum: 1dd43b52e
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:04 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 1dd43b52e
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+50 Infos, 3 Warnings, 2 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:25 ; elapsed = 00:00:17 . Memory (MB): peak = 1747.082 ; gain = 390.293
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing placer database...
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/FPGA/WF3/src/hardware/project_1.runs/impl_3/main_opt.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_drc -file main_drc_opted.rpt -pb main_drc_opted.pb -rpx main_drc_opted.rpx
+Command: report_drc -file main_drc_opted.rpt -pb main_drc_opted.pb -rpx main_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Coretcl 2-168] The results of DRC are in file D:/FPGA/WF3/src/hardware/project_1.runs/impl_3/main_drc_opted.rpt.
+report_drc completed successfully
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC CHECK-3] Report rule limit reached: REQP-1839 rule limit reached: 20 violations have been found.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[14] (net: i_ram/blockram_addr[14]) which is driven by a register (i_ram/i_addr_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[10]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[11]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[12]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[13]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[14]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[15]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[8]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/i_addr_reg[9]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/state_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/state_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 i_ram/memory_reg_0_0 has an input control pin i_ram/memory_reg_0_0/ADDRARDADDR[15] (net: i_ram/blockram_addr[15]) which is driven by a register (i_ram/state_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 21 Warnings
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+Starting Placer Task
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 1c9feb5b5
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.012 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: b7d73127
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 196292237
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:05 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 196292237
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:05 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 1 Placer Initialization | Checksum: 196292237
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:05 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 1478061fd
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:07 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 2.2 Global Placement Core
+
+Phase 2.2.1 Physical Synthesis In Placer
+INFO: [Physopt 32-1018] Found 268 candidate LUT instances to create LUTNM shape
+INFO: [Physopt 32-775] End 1 Pass. Optimized 429 nets or cells. Created 311 new cells, deleted 118 existing cells and moved 0 existing cell
+INFO: [Physopt 32-76] Pass 1. Identified 12 candidate nets for fanout optimization.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[8]_rep__1_n_0. Replicated 6 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[4]_rep__1_n_0. Replicated 6 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[8]_rep_n_0. Replicated 5 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[8]_rep__2_n_0. Replicated 5 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[4]_rep__3_n_0. Replicated 5 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[8]_rep__0_n_0. Replicated 6 times.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[4]_rep_n_0. Replicated 6 times.
+INFO: [Physopt 32-232] Optimized 7 nets. Created 39 new instances.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 7 nets or cells. Created 39 new cells, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.192 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-677] No candidate cells for Shift Register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-949] No candidate nets found for HD net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Physopt 32-117] Net i_cpu/pc[8]_rep_i_1__1_n_0 could not be optimized because driver i_cpu/pc[8]_rep_i_1__1 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[4]_rep_i_1__1_n_0 could not be optimized because driver i_cpu/pc[4]_rep_i_1__1 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[8]_rep_i_1_n_0 could not be optimized because driver i_cpu/pc[8]_rep_i_1 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[8]_rep_i_1__2_n_0 could not be optimized because driver i_cpu/pc[8]_rep_i_1__2 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[4]_rep_i_1__3_n_0 could not be optimized because driver i_cpu/pc[4]_rep_i_1__3 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[8]_rep_i_1__0_n_0 could not be optimized because driver i_cpu/pc[8]_rep_i_1__0 could not be replicated
+INFO: [Physopt 32-117] Net i_cpu/pc[4]_rep_i_1_n_0 could not be optimized because driver i_cpu/pc[4]_rep_i_1 could not be replicated
+INFO: [Physopt 32-68] No nets found for critical-cell optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |          311  |            118  |                   429  |           0  |           1  |  00:00:01  |
+|  Very High Fanout                                 |           39  |              0  |                     7  |           0  |           1  |  00:00:16  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Critical Cell                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |          350  |            118  |                   436  |           0  |           8  |  00:00:17  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.2.1 Physical Synthesis In Placer | Checksum: 213ed058d
+
+Time (s): cpu = 00:02:07 ; elapsed = 00:01:25 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 2.2 Global Placement Core | Checksum: 18151fab0
+
+Time (s): cpu = 00:02:10 ; elapsed = 00:01:26 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 2 Global Placement | Checksum: 18151fab0
+
+Time (s): cpu = 00:02:10 ; elapsed = 00:01:26 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 136955471
+
+Time (s): cpu = 00:02:15 ; elapsed = 00:01:30 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 12d1888c9
+
+Time (s): cpu = 00:02:25 ; elapsed = 00:01:37 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 156d02456
+
+Time (s): cpu = 00:02:26 ; elapsed = 00:01:37 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 173e73c0f
+
+Time (s): cpu = 00:02:26 ; elapsed = 00:01:37 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.5 Fast Optimization
+Phase 3.5 Fast Optimization | Checksum: 1da361a97
+
+Time (s): cpu = 00:03:02 ; elapsed = 00:02:10 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.6 Small Shape Detail Placement
+Phase 3.6 Small Shape Detail Placement | Checksum: 18b5edd3d
+
+Time (s): cpu = 00:03:19 ; elapsed = 00:02:26 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.7 Re-assign LUT pins
+Phase 3.7 Re-assign LUT pins | Checksum: 1f122ad17
+
+Time (s): cpu = 00:03:21 ; elapsed = 00:02:28 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.8 Pipeline Register Optimization
+Phase 3.8 Pipeline Register Optimization | Checksum: 2852fda0f
+
+Time (s): cpu = 00:03:21 ; elapsed = 00:02:28 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3.9 Fast Optimization
+Phase 3.9 Fast Optimization | Checksum: 243f0ade3
+
+Time (s): cpu = 00:03:41 ; elapsed = 00:02:45 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 3 Detail Placement | Checksum: 243f0ade3
+
+Time (s): cpu = 00:03:41 ; elapsed = 00:02:45 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 13c190ea2
+
+Phase 4.1.1.1 BUFG Insertion
+INFO: [Place 46-33] Processed net i_cpu/rst, BUFG insertion was skipped due to placement/routing conflicts.
+INFO: [Place 46-56] BUFG insertion identified 1 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 1, Skipped due to Timing Degradation: 0, Skipped due to Illegal Netlist: 0.
+Phase 4.1.1.1 BUFG Insertion | Checksum: 13c190ea2
+
+Time (s): cpu = 00:03:50 ; elapsed = 00:02:51 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-10.326. For the most accurate timing information please run report_timing.
+Phase 4.1.1 Post Placement Optimization | Checksum: 126e8df4b
+
+Time (s): cpu = 00:04:37 ; elapsed = 00:03:33 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 4.1 Post Commit Optimization | Checksum: 126e8df4b
+
+Time (s): cpu = 00:04:37 ; elapsed = 00:03:33 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 126e8df4b
+
+Time (s): cpu = 00:04:37 ; elapsed = 00:03:33 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 4.3 Placer Reporting
+Phase 4.3 Placer Reporting | Checksum: 126e8df4b
+
+Time (s): cpu = 00:04:37 ; elapsed = 00:03:33 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.042 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 4.4 Final Placement Cleanup | Checksum: 1c3ec073e
+
+Time (s): cpu = 00:04:37 ; elapsed = 00:03:34 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1c3ec073e
+
+Time (s): cpu = 00:04:38 ; elapsed = 00:03:34 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Ending Placer Task | Checksum: 17d1c5a65
+
+Time (s): cpu = 00:04:38 ; elapsed = 00:03:34 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+101 Infos, 24 Warnings, 2 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:04:40 ; elapsed = 00:03:35 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing placer database...
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:04 ; elapsed = 00:00:02 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/FPGA/WF3/src/hardware/project_1.runs/impl_3/main_placed.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_io -file main_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.037 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [runtcl-4] Executing : report_utilization -file main_utilization_placed.rpt -pb main_utilization_placed.pb
+INFO: [runtcl-4] Executing : report_control_sets -verbose -file main_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.326 | TNS=-6830.766 |
+Phase 1 Physical Synthesis Initialization | Checksum: 179d69fd4
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.326 | TNS=-6830.766 |
+
+Phase 2 DSP Register Optimization
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Phase 2 DSP Register Optimization | Checksum: 179d69fd4
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 3 Critical Path Optimization
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.326 | TNS=-6830.766 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[4]_rep__0_n_0.  Re-placed instance i_cpu/pc_reg[4]_rep__0
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[4]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.292 | TNS=-6830.853 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[4]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[4]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[4]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Replicated 5 times.
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.285 | TNS=-6925.739 |
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Replicated 2 times.
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.281 | TNS=-6965.387 |
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Replicated 2 times.
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.262 | TNS=-7004.015 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_7_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_7_n_0.  Did not re-place instance i_cpu/pc[31]_i_7
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_7_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_9_n_0.  Did not re-place instance i_cpu/pc[31]_i_9
+INFO: [Physopt 32-710] Processed net i_cpu/pc[31]_i_7_n_0. Critical path length was reduced through logic transformation on cell i_cpu/pc[31]_i_7_comp.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_9_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.236 | TNS=-6939.360 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_3_n_0.  Did not re-place instance i_cpu/pc[31]_i_3
+INFO: [Physopt 32-710] Processed net i_cpu/pc[31]_i_1_n_0. Critical path length was reduced through logic transformation on cell i_cpu/pc[31]_i_1_comp.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_3_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.227 | TNS=-6876.978 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_7
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.134 | TNS=-6876.908 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_7
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.133 | TNS=-6876.822 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_1.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_1
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_1. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.127 | TNS=-6876.594 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.105 | TNS=-6876.551 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_2
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-10.087 | TNS=-6876.384 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_3_n_0.  Did not re-place instance i_cpu/pc[31]_i_3
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_3_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_9_n_0.  Did not re-place instance i_cpu/pc[31]_i_9
+INFO: [Physopt 32-710] Processed net i_cpu/pc[31]_i_3_n_0. Critical path length was reduced through logic transformation on cell i_cpu/pc[31]_i_3_comp_1.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_9_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.820 | TNS=-6871.286 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_9_n_0.  Did not re-place instance i_cpu/pc[31]_i_9
+INFO: [Physopt 32-710] Processed net i_cpu/pc[31]_i_1_n_0. Critical path length was reduced through logic transformation on cell i_cpu/pc[31]_i_1_comp_1.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_9_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.812 | TNS=-6800.141 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_16_n_0.  Did not re-place instance i_cpu/pc[31]_i_16
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_16_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_16_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_25_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_32_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_55_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.762 | TNS=-6784.649 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0_repN_7 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7.  Did not re-place instance i_cpu/pc_reg[16]_rep__0_replica_7
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_24_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_28_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_39_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_87_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_156_n_0.  Did not re-place instance i_cpu/pc[31]_i_156
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_156_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_156_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[1] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[1].  Did not re-place instance i_cpu/pc[3]_i_6
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[1] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[1]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_24_n_0.  Did not re-place instance i_cpu/pc[3]_i_24
+INFO: [Physopt 32-735] Processed net i_cpu/pc[3]_i_24_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.750 | TNS=-6781.085 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_24_n_0.  Did not re-place instance i_cpu/pc[3]_i_24
+INFO: [Physopt 32-735] Processed net i_cpu/pc[3]_i_24_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.743 | TNS=-6779.434 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_27_n_0.  Did not re-place instance i_cpu/pc[3]_i_27
+INFO: [Physopt 32-735] Processed net i_cpu/pc[3]_i_27_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.742 | TNS=-6779.351 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[12] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[12].  Did not re-place instance i_cpu/pc[15]_i_25
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[12] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[12]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_58_n_0.  Did not re-place instance i_cpu/pc[15]_i_58
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_58_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_134_n_0.  Did not re-place instance i_cpu/pc[15]_i_134
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_134_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_i_199_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/reg_rs1_r[0]_i_89_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.736 | TNS=-6778.907 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_26_n_0.  Did not re-place instance i_cpu/pc[31]_i_26
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_26_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_36_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_57_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_128_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.736 | TNS=-6778.907 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_233_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_44_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/reg_rs1_r[0]_i_90_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.734 | TNS=-6750.380 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_42_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_95_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_174_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.733 | TNS=-6750.324 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_52_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_117_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.726 | TNS=-6749.932 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_120_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_249_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_596_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.726 | TNS=-6749.932 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_54_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.723 | TNS=-6749.764 |
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_88_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0.  Did not re-place instance i_cpu/reg_rs1_r[0]_i_102
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[15] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[15].  Did not re-place instance i_cpu/inst_rdata_r[15]_i_1
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata[15]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.713 | TNS=-6735.687 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_174_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_355_n_0.  Did not re-place instance i_cpu/pc[31]_i_355
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_355_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_877_n_0.  Did not re-place instance i_cpu/pc[31]_i_877
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_877_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.695 | TNS=-6730.340 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_594_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_150_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_281_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.684 | TNS=-6727.073 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_292_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_681_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.678 | TNS=-6724.650 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_24_n_0.  Did not re-place instance i_cpu/pc[3]_i_24
+INFO: [Physopt 32-702] Processed net i_cpu/pc[3]_i_24_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[3]_i_56_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[3]_i_128_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc[3]_i_220_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_220_n_0.  Did not re-place instance i_cpu/pc[3]_i_220
+INFO: [Physopt 32-735] Processed net i_cpu/pc[3]_i_220_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.677 | TNS=-6724.353 |
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[16] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[16].  Did not re-place instance i_cpu/inst_rdata_r[16]_i_1
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata[16]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.674 | TNS=-6714.572 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_119_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.673 | TNS=-6714.275 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_56_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.670 | TNS=-6711.885 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0_repN_2 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_2
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.663 | TNS=-6711.429 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_596_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_159_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_295_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.660 | TNS=-6710.966 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_295_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_693_n_0.  Did not re-place instance i_cpu/pc[31]_i_693
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_693_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1384_n_0.  Did not re-place instance i_cpu/pc[31]_i_1384
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_1384_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.660 | TNS=-6710.966 |
+INFO: [Physopt 32-81] Processed net i_cpu/pc_reg[15]_rep__0_n_0. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[15]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.657 | TNS=-6729.517 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_34_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.653 | TNS=-6729.293 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_94_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_172_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.650 | TNS=-6728.395 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_597_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.641 | TNS=-6726.677 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_175_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.640 | TNS=-6726.621 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_157_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_293_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net i_cpu/pc[31]_i_685_n_0.  Re-placed instance i_cpu/pc[31]_i_685
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_685_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.638 | TNS=-6726.510 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[15]_rep__0_n_0_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Re-placed instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.637 | TNS=-6726.396 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_682_n_0.  Did not re-place instance i_cpu/pc[31]_i_682
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_682_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1344_n_0.  Did not re-place instance i_cpu/pc[31]_i_1344
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_1344_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.635 | TNS=-6726.284 |
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[16] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[16].  Did not re-place instance i_cpu/inst_rdata_r[16]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[16]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_2_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_2
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r[16]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_7_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_7
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[16]_i_7_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.632 | TNS=-6722.536 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[15]_rep__0_n_0_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Re-placed instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.630 | TNS=-6722.319 |
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_6_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_6
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r[16]_i_6_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_24_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_24
+INFO: [Physopt 32-710] Processed net i_cpu/inst_rdata_r[16]_i_6_n_0. Critical path length was reduced through logic transformation on cell i_cpu/inst_rdata_r[16]_i_6_comp.
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[16]_i_24_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.629 | TNS=-6707.823 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0_repN_2 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_2
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.623 | TNS=-6707.417 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[15]_rep__0_n_0_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Did not re-place instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_37_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net i_cpu/pc[31]_i_67_n_0.  Re-placed instance i_cpu/pc[31]_i_67
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_67_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.620 | TNS=-6707.249 |
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_3_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_3
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[16]_i_3_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.619 | TNS=-6707.187 |
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[17] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[17].  Did not re-place instance i_cpu/pc[19]_i_6
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[17] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[17]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[19]_i_24_n_0.  Did not re-place instance i_cpu/pc[19]_i_24
+INFO: [Physopt 32-702] Processed net i_cpu/pc[19]_i_24_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[19]_i_54_n_0.  Did not re-place instance i_cpu/pc[19]_i_54
+INFO: [Physopt 32-735] Processed net i_cpu/pc[19]_i_54_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.617 | TNS=-6701.000 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0_repN_8 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_8.  Re-placed instance i_cpu/pc_reg[16]_rep__0_replica_8
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_8. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.614 | TNS=-6701.052 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_41_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.613 | TNS=-6700.752 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_30_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.599 | TNS=-6699.806 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_151_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_282_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.598 | TNS=-6699.750 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_116_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_149_n_0.  Did not re-place instance i_cpu/pc[31]_i_149
+INFO: [Physopt 32-242] Processed net i_cpu/pc[31]_i_149_n_0. Rewired (signal push) i_cpu/pc_reg[31]_i_279_n_0 to 2 loads. Replicated 0 times.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_149_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.592 | TNS=-6699.414 |
+INFO: [Physopt 32-572] Net i_cpu/pc[3]_i_220_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_220_n_0.  Did not re-place instance i_cpu/pc[3]_i_220
+INFO: [Physopt 32-735] Processed net i_cpu/pc[3]_i_220_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.590 | TNS=-6698.817 |
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_91_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[18]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r_reg[18]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[18]_i_4_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.589 | TNS=-6660.814 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_30_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_46_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_105_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.588 | TNS=-6660.758 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_680_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.587 | TNS=-6660.702 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_175_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.587 | TNS=-6660.702 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_86_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.586 | TNS=-6660.646 |
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[13] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[13].  Did not re-place instance i_cpu/pc[15]_i_6
+INFO: [Physopt 32-81] Processed net i_cpu/registers[127]_0[13]. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net i_cpu/registers[127]_0[13]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6660.345 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_155_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_291_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6658.645 |
+INFO: [Physopt 32-663] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[0].  Re-placed instance i_cpu/FSM_onehot_mmu_state_reg[0]
+INFO: [Physopt 32-735] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[0]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6658.429 |
+INFO: [Physopt 32-663] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[1].  Re-placed instance i_cpu/FSM_onehot_mmu_state_reg[1]
+INFO: [Physopt 32-735] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[1]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6658.410 |
+INFO: [Physopt 32-662] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[1].  Did not re-place instance i_cpu/FSM_onehot_mmu_state_reg[1]
+INFO: [Physopt 32-702] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[1]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net i_timebase/counter_reg[17].  Re-placed instance i_timebase/counter_reg[17]
+INFO: [Physopt 32-735] Processed net i_timebase/counter_reg[17]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6658.280 |
+INFO: [Physopt 32-662] Processed net i_timebase/counter_reg[17].  Did not re-place instance i_timebase/counter_reg[17]
+INFO: [Physopt 32-81] Processed net i_timebase/counter_reg[17]. Replicated 1 times.
+INFO: [Physopt 32-735] Processed net i_timebase/counter_reg[17]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6658.270 |
+INFO: [Physopt 32-662] Processed net i_timebase/counter_reg[17]_repN.  Did not re-place instance i_timebase/counter_reg[17]_replica
+INFO: [Physopt 32-702] Processed net i_timebase/counter_reg[17]_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0.  Did not re-place instance i_cpu/FSM_onehot_mmu_state[1]_i_2
+INFO: [Physopt 32-710] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_1_n_0. Critical path length was reduced through logic transformation on cell i_cpu/FSM_onehot_mmu_state[1]_i_1_comp.
+INFO: [Physopt 32-735] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6657.611 |
+INFO: [Physopt 32-662] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[0].  Did not re-place instance i_cpu/FSM_onehot_mmu_state_reg[0]
+INFO: [Physopt 32-702] Processed net i_cpu/FSM_onehot_mmu_state_reg_n_0_[0]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0.  Did not re-place instance i_cpu/FSM_onehot_mmu_state[1]_i_2
+INFO: [Physopt 32-710] Processed net i_cpu/FSM_onehot_mmu_state[0]_i_1_n_0. Critical path length was reduced through logic transformation on cell i_cpu/FSM_onehot_mmu_state[0]_i_1_comp.
+INFO: [Physopt 32-735] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6657.122 |
+INFO: [Physopt 32-663] Processed net i_cpu/mmu_wb_we.  Re-placed instance i_cpu/FSM_onehot_mmu_state_reg[2]
+INFO: [Physopt 32-735] Processed net i_cpu/mmu_wb_we. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.642 |
+INFO: [Physopt 32-663] Processed net i_spimaster/state[1].  Re-placed instance i_spimaster/state_reg[1]
+INFO: [Physopt 32-735] Processed net i_spimaster/state[1]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.505 |
+INFO: [Physopt 32-662] Processed net i_ram/data_wack.  Did not re-place instance i_ram/FSM_onehot_mmu_state[1]_i_3
+INFO: [Physopt 32-572] Net i_ram/data_wack was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_ram/data_wack. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net i_timebase/state_reg[0]_2.  Re-placed instance i_timebase/FSM_onehot_mmu_state[1]_i_4
+INFO: [Physopt 32-735] Processed net i_timebase/state_reg[0]_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.490 |
+INFO: [Physopt 32-662] Processed net i_timebase/state_reg[0]_2.  Did not re-place instance i_timebase/FSM_onehot_mmu_state[1]_i_4
+INFO: [Physopt 32-710] Processed net i_ram/data_wack. Critical path length was reduced through logic transformation on cell i_ram/FSM_onehot_mmu_state[1]_i_3_comp.
+INFO: [Physopt 32-735] Processed net i_timebase/state_reg[0]_2. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.171 |
+INFO: [Physopt 32-663] Processed net i_spimaster/state[2].  Re-placed instance i_spimaster/state_reg[2]
+INFO: [Physopt 32-735] Processed net i_spimaster/state[2]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.167 |
+INFO: [Physopt 32-663] Processed net i_spimaster/state[1].  Re-placed instance i_spimaster/state_reg[1]
+INFO: [Physopt 32-735] Processed net i_spimaster/state[1]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.080 |
+INFO: [Physopt 32-663] Processed net i_spimaster/state[3].  Re-placed instance i_spimaster/state_reg[3]
+INFO: [Physopt 32-735] Processed net i_spimaster/state[3]. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6656.026 |
+INFO: [Physopt 32-662] Processed net i_spimaster/state[1].  Did not re-place instance i_spimaster/state_reg[1]
+INFO: [Physopt 32-571] Net i_spimaster/state[1] was not replicated.
+INFO: [Physopt 32-702] Processed net i_spimaster/state[1]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-663] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0.  Re-placed instance i_cpu/FSM_onehot_mmu_state[1]_i_2_comp_1
+INFO: [Physopt 32-735] Processed net i_cpu/FSM_onehot_mmu_state[1]_i_2_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6655.902 |
+INFO: [Physopt 32-663] Processed net i_timebase/i_mem_wack_3.  Re-placed instance i_timebase/FSM_onehot_mmu_state[1]_i_5
+INFO: [Physopt 32-735] Processed net i_timebase/i_mem_wack_3. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6655.885 |
+INFO: [Physopt 32-662] Processed net i_timebase/i_mem_wack_3.  Did not re-place instance i_timebase/FSM_onehot_mmu_state[1]_i_5
+INFO: [Physopt 32-710] Processed net i_ram/data_wack. Critical path length was reduced through logic transformation on cell i_ram/FSM_onehot_mmu_state[1]_i_3_comp_1.
+INFO: [Physopt 32-735] Processed net i_timebase/i_mem_wack_3. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.585 | TNS=-6655.857 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[4]_rep__0_n_0.  Re-placed instance i_cpu/pc_reg[4]_rep__0
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[4]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.562 | TNS=-6655.889 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[6]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[6]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[6]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Did not re-place instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_7_n_0.  Did not re-place instance i_cpu/pc[31]_i_7_comp
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_7_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_16_n_0.  Did not re-place instance i_cpu/pc[31]_i_16
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_16_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_26_n_0.  Did not re-place instance i_cpu/pc[31]_i_26
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_26_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_37_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_262_n_0.  Did not re-place instance i_cpu/pc[31]_i_262
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_262_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_152_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_284_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_650_n_0.  Did not re-place instance i_cpu/pc[31]_i_650
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_650_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.561 | TNS=-6655.833 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_599_n_0.  Did not re-place instance i_cpu/pc[31]_i_599
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_599_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_153_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_287_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.558 | TNS=-6655.665 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[10]_rep__8_n_0.  Re-placed instance i_cpu/pc_reg[10]_rep__8
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[10]_rep__8_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.558 | TNS=-6655.125 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_36_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_594_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_150_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_280_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_634_n_0.  Did not re-place instance i_cpu/pc[31]_i_634
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_634_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.556 | TNS=-6655.013 |
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[15]_rep__0_n_0.  Re-placed instance i_cpu/pc_reg[15]_rep__0
+INFO: [Physopt 32-735] Processed net i_cpu/pc_reg[15]_rep__0_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.556 | TNS=-6654.740 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_64_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.555 | TNS=-6654.684 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_256_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.553 | TNS=-6653.842 |
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_287_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.552 | TNS=-6653.786 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_24_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[12].  Did not re-place instance i_cpu/pc[15]_i_25
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[12]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_58_n_0.  Did not re-place instance i_cpu/pc[15]_i_58
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_58_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_134_n_0.  Did not re-place instance i_cpu/pc[15]_i_134
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_134_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_i_199_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_88_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0.  Did not re-place instance i_cpu/reg_rs1_r[0]_i_102
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[15].  Did not re-place instance i_cpu/inst_rdata_r[15]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[15]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r_reg[15]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r_reg[15]_i_6_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[15]_i_16_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.550 | TNS=-6652.688 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_649_n_0.  Did not re-place instance i_cpu/pc[31]_i_649
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_649_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1245_n_0.  Did not re-place instance i_cpu/pc[31]_i_1245
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_1245_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.550 | TNS=-6652.688 |
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.550 | TNS=-6652.688 |
+Phase 3 Critical Path Optimization | Checksum: 179d69fd4
+
+Time (s): cpu = 00:04:10 ; elapsed = 00:02:50 . Memory (MB): peak = 1747.082 ; gain = 0.000
+
+Phase 4 Critical Path Optimization
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.550 | TNS=-6652.688 |
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[6]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[6]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[6]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0_repN_7 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7.  Did not re-place instance i_cpu/pc_reg[16]_rep__0_replica_7
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep__0_n_0_repN_7. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_7_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_7_n_0.  Did not re-place instance i_cpu/pc[31]_i_7_comp
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_7_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_16_n_0.  Did not re-place instance i_cpu/pc[31]_i_16
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_16_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_16_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_24_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_28_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[12] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[12].  Did not re-place instance i_cpu/pc[15]_i_25
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[12] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[12]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_58_n_0.  Did not re-place instance i_cpu/pc[15]_i_58
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_58_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_134_n_0.  Did not re-place instance i_cpu/pc[15]_i_134
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_134_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_i_199_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_88_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0.  Did not re-place instance i_cpu/reg_rs1_r[0]_i_102
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[15] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[15].  Did not re-place instance i_cpu/inst_rdata_r[15]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[15]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[15]_i_3_n_0.  Did not re-place instance i_cpu/inst_rdata_r[15]_i_3
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r[15]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[15]_i_11_n_0.  Did not re-place instance i_cpu/inst_rdata_r[15]_i_11
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[15]_i_11_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.549 | TNS=-6652.632 |
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[16] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[16].  Did not re-place instance i_cpu/inst_rdata_r[16]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[16]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[16]_i_4_n_0.  Did not re-place instance i_cpu/inst_rdata_r[16]_i_4
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[16]_i_4_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.548 | TNS=-6636.995 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_26_n_0.  Did not re-place instance i_cpu/pc[31]_i_26
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_26_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_36_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_57_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_126_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[21] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[21].  Did not re-place instance i_cpu/pc[23]_i_6
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[21] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[21]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[23]_i_25_n_0.  Did not re-place instance i_cpu/pc[23]_i_25
+INFO: [Physopt 32-702] Processed net i_cpu/pc[23]_i_25_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[23]_i_51_n_0.  Did not re-place instance i_cpu/pc[23]_i_51
+INFO: [Physopt 32-735] Processed net i_cpu/pc[23]_i_51_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.546 | TNS=-6636.154 |
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[15]_rep__0_n_0_repN was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Did not re-place instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_42_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_95_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_175_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_360_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_894_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_1520_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.545 | TNS=-6636.099 |
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_39_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_87_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_156_n_0.  Did not re-place instance i_cpu/pc[31]_i_156
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_156_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_156_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[1] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[1].  Did not re-place instance i_cpu/pc[3]_i_6
+INFO: [Physopt 32-572] Net i_cpu/registers[127]_0[1] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[1]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_24_n_0.  Did not re-place instance i_cpu/pc[3]_i_24
+INFO: [Physopt 32-702] Processed net i_cpu/pc[3]_i_24_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[3]_i_56_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[3]_i_128_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc[3]_i_220_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[3]_i_220_n_0.  Did not re-place instance i_cpu/pc[3]_i_220
+INFO: [Physopt 32-702] Processed net i_cpu/pc[3]_i_220_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_84_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[17] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[17].  Did not re-place instance i_cpu/inst_rdata_r[17]_i_1
+INFO: [Physopt 32-572] Net i_cpu/inst_rdata[17] was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[17]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[17]_i_2_n_0.  Did not re-place instance i_cpu/inst_rdata_r[17]_i_2
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[17]_i_2_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-9.545 | TNS=-6634.398 |
+INFO: [Common 17-14] Message 'Physopt 32-619' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO: [Physopt 32-572] Net i_cpu/pc_reg[16]_rep__0_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_120_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_249_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_596_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[17]_i_4_n_0.  Did not re-place instance i_cpu/inst_rdata_r[17]_i_4
+INFO: [Physopt 32-735] Processed net i_cpu/inst_rdata_r[17]_i_4_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_159_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_295_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_693_n_0.  Did not re-place instance i_cpu/pc[31]_i_693
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_693_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1384_n_0.  Did not re-place instance i_cpu/pc[31]_i_1384
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_1384_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-572] Net i_cpu/pc[31]_i_1732_n_0 was not replicated.
+Resolution: phys_opt_design can be forced to replicate a net driver using the option -force_replication_on_nets <list of net objects>.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1732_n_0.  Did not re-place instance i_cpu/pc[31]_i_1732
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_1732_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs2_r_reg[31]_i_266_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/reg_rs2_r[31]_i_295_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_25_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_32_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_52_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_116_n_0. Optimization improves timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_292_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_681_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1339_n_0.  Did not re-place instance i_cpu/pc[31]_i_1339
+INFO: [Physopt 32-735] Processed net i_cpu/pc[31]_i_1339_n_0. Optimization improves timing on the net.
+INFO: [Common 17-14] Message 'Physopt 32-735' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[6]_rep__0_n_0.  Re-placed instance i_cpu/pc_reg[6]_rep__0
+INFO: [Physopt 32-663] Processed net i_cpu/pc_reg[2]_rep__3_n_0.  Re-placed instance i_cpu/pc_reg[2]_rep__3
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[4]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[4]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[4]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_7_n_0.  Did not re-place instance i_cpu/pc[31]_i_7_comp
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_7_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_16_n_0.  Did not re-place instance i_cpu/pc[31]_i_16
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_16_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_24_n_1. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/registers[127]_0[12].  Did not re-place instance i_cpu/pc[15]_i_25
+INFO: [Physopt 32-702] Processed net i_cpu/registers[127]_0[12]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_58_n_0.  Did not re-place instance i_cpu/pc[15]_i_58
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_58_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[15]_i_134_n_0.  Did not re-place instance i_cpu/pc[15]_i_134
+INFO: [Physopt 32-702] Processed net i_cpu/pc[15]_i_134_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_i_199_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r_reg[0]_i_43_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_88_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0.  Did not re-place instance i_cpu/reg_rs1_r[0]_i_102
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs1_r[0]_i_102_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[15].  Did not re-place instance i_cpu/inst_rdata_r[15]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[15]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r_reg[15]_i_2_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r_reg[15]_i_7_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN.  Did not re-place instance i_cpu/pc_reg[15]_rep__0_replica
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[15]_rep__0_n_0_repN. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_30_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_47_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_42_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_95_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_175_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_360_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_894_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_99_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_26_n_0.  Did not re-place instance i_cpu/pc[31]_i_26
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_26_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_36_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc_reg[16]_rep__0_n_0.  Did not re-place instance i_cpu/pc_reg[16]_rep__0
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[16]_rep__0_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_87_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc_reg[31]_i_159_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_295_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_693_n_0.  Did not re-place instance i_cpu/pc[31]_i_693
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_693_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1384_n_0.  Did not re-place instance i_cpu/pc[31]_i_1384
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_1384_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1732_n_0.  Did not re-place instance i_cpu/pc[31]_i_1732
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_1732_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-702] Processed net i_cpu/reg_rs2_r_reg[31]_i_266_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[15]_i_3_n_0.  Did not re-place instance i_cpu/inst_rdata_r[15]_i_3
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r[15]_i_3_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[15]_i_8_n_0.  Did not re-place instance i_cpu/inst_rdata_r[15]_i_8
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_691_n_0.  Did not re-place instance i_cpu/pc[31]_i_691
+INFO: [Physopt 32-702] Processed net i_cpu/pc[31]_i_691_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/pc[31]_i_1377_n_0.  Did not re-place instance i_cpu/pc[31]_i_1377
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata[22].  Did not re-place instance i_cpu/inst_rdata_r[22]_i_1
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata[22]. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[22]_i_4_n_0.  Did not re-place instance i_cpu/inst_rdata_r[22]_i_4
+INFO: [Physopt 32-702] Processed net i_cpu/inst_rdata_r[22]_i_4_n_0. Optimizations did not improve timing on the net.
+INFO: [Physopt 32-662] Processed net i_cpu/inst_rdata_r[22]_i_13_n_0.  Did not re-place instance i_cpu/inst_rdata_r[22]_i_13
+Phase 4 Critical Path Optimization | Checksum: 179d69fd4
+
+Time (s): cpu = 00:06:07 ; elapsed = 00:04:04 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.183 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Physopt 32-603] Post Physical Optimization Timing Summary | WNS=-9.511 | TNS=-6615.687 |
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization   |  WNS Gain (ns)  |  TNS Gain (ns)  |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+|  DSP Register   |          0.000  |          0.000  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Critical Path  |          0.815  |        215.079  |           12  |              0  |                   111  |           0  |           2  |  00:04:02  |
+|  Total          |          0.815  |        215.079  |           12  |              0  |                   111  |           0  |           3  |  00:04:02  |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Ending Physical Synthesis Task | Checksum: 179d69fd4
+
+Time (s): cpu = 00:06:07 ; elapsed = 00:04:05 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+720 Infos, 24 Warnings, 2 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+phys_opt_design: Time (s): cpu = 00:06:15 ; elapsed = 00:04:09 . Memory (MB): peak = 1747.082 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing placer database...
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:05 ; elapsed = 00:00:02 . Memory (MB): peak = 1747.082 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/FPGA/WF3/src/hardware/project_1.runs/impl_3/main_physopt.dcp' has been generated.
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+Checksum: PlaceDB: 96b4b125 ConstDB: 0 ShapeSum: f26113fa RouteDB: 0
+
+Phase 1 Build RT Design
+Phase 1 Build RT Design | Checksum: 1775c2015
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:17 . Memory (MB): peak = 1815.426 ; gain = 66.449
+Post Restoration Checksum: NetGraph: f8000f8a NumContArr: 7f5c108b Constraints: 0 Timing: 0
+
+Phase 2 Router Initialization
+
+Phase 2.1 Create Timer
+Phase 2.1 Create Timer | Checksum: 1775c2015
+
+Time (s): cpu = 00:00:21 ; elapsed = 00:00:17 . Memory (MB): peak = 1815.426 ; gain = 66.449
+
+Phase 2.2 Fix Topology Constraints
+Phase 2.2 Fix Topology Constraints | Checksum: 1775c2015
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:17 . Memory (MB): peak = 1819.648 ; gain = 70.672
+
+Phase 2.3 Pre Route Cleanup
+Phase 2.3 Pre Route Cleanup | Checksum: 1775c2015
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:17 . Memory (MB): peak = 1819.648 ; gain = 70.672
+ Number of Nodes with overlaps = 0
+
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: 1b7961e94
+
+Time (s): cpu = 00:00:33 ; elapsed = 00:00:26 . Memory (MB): peak = 1845.242 ; gain = 96.266
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-9.043 | TNS=-6125.728| WHS=-1.222 | THS=-559.080|
+
+Phase 2 Router Initialization | Checksum: 26333e2a1
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:29 . Memory (MB): peak = 1854.742 ; gain = 105.766
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 20696
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 20696
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+
+Phase 3 Initial Routing
+Phase 3 Initial Routing | Checksum: 1aa207697
+
+Time (s): cpu = 00:01:08 ; elapsed = 00:00:45 . Memory (MB): peak = 1898.137 ; gain = 149.160
+INFO: [Route 35-580] Design has 650 pins with tight setup and hold constraints.
+
+The top 5 pins with tight setup and hold constraints:
+
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+
+|       Launch Clock       |      Capture Clock       |                                                 Pin                                                      |
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+
+|                CLK100MHZ |                CLK100MHZ |                                                                                 i_cpu/pc_reg[14]_rep__2/D|
+|                CLK100MHZ |                CLK100MHZ |                                                                                i_cpu/pc_reg[10]_rep__12/D|
+|                CLK100MHZ |                CLK100MHZ |                                                                                        i_cpu/pc_reg[31]/D|
+|                CLK100MHZ |                CLK100MHZ |                                                                                        i_cpu/pc_reg[28]/D|
+|                CLK100MHZ |                CLK100MHZ |                                                                                        i_cpu/pc_reg[25]/D|
++--------------------------+--------------------------+----------------------------------------------------------------------------------------------------------+
+
+File with complete list of pins: tight_setup_hold_pins.txt
+
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 44412
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-13.155| TNS=-13732.219| WHS=N/A    | THS=N/A    |
+
+WARNING: [Route 35-447] Congestion is preventing the router from routing all nets. The router will prioritize the successful completion of routing all nets over timing optimizations.
+Phase 4.1 Global Iteration 0 | Checksum: 1929c8d81
+
+Time (s): cpu = 00:11:51 ; elapsed = 00:06:17 . Memory (MB): peak = 1898.137 ; gain = 149.160
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 34229
+ Number of Nodes with overlaps = 18996
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-13.608| TNS=-12989.345| WHS=N/A    | THS=N/A    |
+
+ Number of Nodes with overlaps = 18996
+Phase 4.2 Global Iteration 1 | Checksum: 1918e7a5c
+
+Time (s): cpu = 00:41:44 ; elapsed = 00:21:36 . Memory (MB): peak = 1925.449 ; gain = 176.473
+
+Phase 4.3 Global Iteration 2
+ Number of Nodes with overlaps = 33356
+ Number of Nodes with overlaps = 20828
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-14.427| TNS=-13906.159| WHS=N/A    | THS=N/A    |
+
+Phase 4.3 Global Iteration 2 | Checksum: 1543132cc
+
+Time (s): cpu = 01:43:36 ; elapsed = 00:53:06 . Memory (MB): peak = 1941.750 ; gain = 192.773
+
+Phase 4.4 Global Iteration 3
+ Number of Nodes with overlaps = 35019
+ Number of Nodes with overlaps = 23898
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-17.647| TNS=-15523.159| WHS=N/A    | THS=N/A    |
+
+ Number of Nodes with overlaps = 23898
+Phase 4.4 Global Iteration 3 | Checksum: a28bbfb6
+
+Time (s): cpu = 03:35:35 ; elapsed = 01:49:54 . Memory (MB): peak = 1946.617 ; gain = 197.641
+
+Phase 4.5 Global Iteration 4
+ Number of Nodes with overlaps = 36716
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-22.092| TNS=-18743.474| WHS=N/A    | THS=N/A    |
+
+Phase 4.5 Global Iteration 4 | Checksum: e4321aa4
+
+Time (s): cpu = 06:06:27 ; elapsed = 03:06:17 . Memory (MB): peak = 1955.500 ; gain = 206.523
+Phase 4 Rip-up And Reroute | Checksum: e4321aa4
+
+Time (s): cpu = 06:06:28 ; elapsed = 03:06:17 . Memory (MB): peak = 1955.500 ; gain = 206.523
+ Number of Nodes with overlaps = 36768
+ Number of Nodes with overlaps = 31358

@@ -68,8 +68,8 @@ start_step init_design
 set ACTIVE_STEP init_design
 set rc [catch {
   create_msg_db init_design.pb
+  set_param tcl.collectionResultDisplayLimit 0
   set_param chipscope.maxJobs 3
-  set_param synth.incrementalSynthesisCache C:/Users/lemme/AppData/Roaming/Xilinx/Vivado/.Xil/Vivado-4016-DESKTOP-7PUGGAC/incrSyn
   set_param xicom.use_bs_reader 1
   create_project -in_memory -part xc7s50csga324-1
   set_property board_part_repo_paths {C:/Users/lemme/AppData/Roaming/Xilinx/Vivado/2019.2/xhub/board_store} [current_project]
@@ -86,6 +86,7 @@ set rc [catch {
   read_ip -quiet D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xci
   read_ip -quiet D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/clk_wiz_0/clk_wiz_0.xci
   read_ip -quiet d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/ila_0/ila_0.xci
+  read_ip -quiet d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/wb_fifo/wb_fifo.xci
   read_xdc D:/FPGA/WF3/src/hardware/constraints/Arty-S7-50-Rev-B-Master.xdc
   link_design -top main -part xc7s50csga324-1
   close_msg_db -file init_design.pb

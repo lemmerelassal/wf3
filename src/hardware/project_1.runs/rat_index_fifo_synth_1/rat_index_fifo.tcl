@@ -17,8 +17,6 @@ proc create_report { reportName command } {
     send_msg_id runtcl-5 warning "$msg"
   }
 }
-set_param chipscope.maxJobs 3
-set_msg_config -id {Common 17-41} -limit 10000000
 set_param project.vivado.isBlockSynthRun true
 set_msg_config -msgmgr_mode ooc_run
 create_project -in_memory -part xc7s50csga324-1
@@ -31,12 +29,12 @@ set_property webtalk.parent_dir D:/FPGA/WF3/src/hardware/project_1.cache/wt [cur
 set_property parent.project_path D:/FPGA/WF3/src/hardware/project_1.xpr [current_project]
 set_property XPM_LIBRARIES {XPM_CDC XPM_MEMORY} [current_project]
 set_property default_lib xil_defaultlib [current_project]
-set_property target_language Verilog [current_project]
+set_property target_language VHDL [current_project]
 set_property board_part_repo_paths {C:/Users/lemme/AppData/Roaming/Xilinx/Vivado/2019.2/xhub/board_store} [current_project]
 set_property board_part digilentinc.com:arty-s7-50:part0:1.0 [current_project]
 set_property ip_output_repo d:/FPGA/H13D/project_1.cache/ip [current_project]
 set_property ip_cache_permissions {read write} [current_project]
-read_ip -quiet d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xci
+read_ip -quiet D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xci
 set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.xdc]
 set_property used_in_implementation false [get_files -all d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_ooc.xdc]
 
@@ -93,32 +91,32 @@ write_checkpoint -force -noxdef rat_index_fifo.dcp
 create_report "rat_index_fifo_synth_1_synth_report_utilization_0" "report_utilization -file rat_index_fifo_utilization_synth.rpt -pb rat_index_fifo_utilization_synth.pb"
 
 if { [catch {
-  file copy -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo.dcp d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.dcp
+  file copy -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo.dcp D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.dcp
 } _RESULT ] } { 
   send_msg_id runtcl-3 error "ERROR: Unable to successfully create or copy the sub-design checkpoint file."
   error "ERROR: Unable to successfully create or copy the sub-design checkpoint file."
 }
 
 if { [catch {
-  write_verilog -force -mode synth_stub d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v
+  write_verilog -force -mode synth_stub D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create a Verilog synthesis stub for the sub-design. This may lead to errors in top level synthesis of the design. Error reported: $_RESULT"
 }
 
 if { [catch {
-  write_vhdl -force -mode synth_stub d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl
+  write_vhdl -force -mode synth_stub D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create a VHDL synthesis stub for the sub-design. This may lead to errors in top level synthesis of the design. Error reported: $_RESULT"
 }
 
 if { [catch {
-  write_verilog -force -mode funcsim d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.v
+  write_verilog -force -mode funcsim D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.v
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create the Verilog functional simulation sub-design file. Post-Synthesis Functional Simulation with this file may not be possible or may give incorrect results. Error reported: $_RESULT"
 }
 
 if { [catch {
-  write_vhdl -force -mode funcsim d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.vhdl
+  write_vhdl -force -mode funcsim D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.vhdl
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create the VHDL functional simulation sub-design file. Post-Synthesis Functional Simulation with this file may not be possible or may give incorrect results. Error reported: $_RESULT"
 }
@@ -128,32 +126,32 @@ if { [catch {
 
 
 if { [catch {
-  file copy -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo.dcp d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.dcp
+  file copy -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo.dcp D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo.dcp
 } _RESULT ] } { 
   send_msg_id runtcl-3 error "ERROR: Unable to successfully create or copy the sub-design checkpoint file."
   error "ERROR: Unable to successfully create or copy the sub-design checkpoint file."
 }
 
 if { [catch {
-  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_stub.v d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v
+  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_stub.v D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create a Verilog synthesis stub for the sub-design. This may lead to errors in top level synthesis of the design. Error reported: $_RESULT"
 }
 
 if { [catch {
-  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_stub.vhdl d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl
+  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_stub.vhdl D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create a VHDL synthesis stub for the sub-design. This may lead to errors in top level synthesis of the design. Error reported: $_RESULT"
 }
 
 if { [catch {
-  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_sim_netlist.v d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.v
+  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_sim_netlist.v D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.v
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create the Verilog functional simulation sub-design file. Post-Synthesis Functional Simulation with this file may not be possible or may give incorrect results. Error reported: $_RESULT"
 }
 
 if { [catch {
-  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_sim_netlist.vhdl d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.vhdl
+  file rename -force D:/FPGA/WF3/src/hardware/project_1.runs/rat_index_fifo_synth_1/rat_index_fifo_sim_netlist.vhdl D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_sim_netlist.vhdl
 } _RESULT ] } { 
   puts "CRITICAL WARNING: Unable to successfully create the VHDL functional simulation sub-design file. Post-Synthesis Functional Simulation with this file may not be possible or may give incorrect results. Error reported: $_RESULT"
 }
@@ -162,13 +160,13 @@ if { [catch {
 
 if {[file isdir D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo]} {
   catch { 
-    file copy -force d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo
+    file copy -force D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.v D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo
   }
 }
 
 if {[file isdir D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo]} {
   catch { 
-    file copy -force d:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo
+    file copy -force D:/FPGA/WF3/src/hardware/project_1.srcs/sources_1/ip/rat_index_fifo/rat_index_fifo_stub.vhdl D:/FPGA/H13D/project_1.ip_user_files/ip/rat_index_fifo
   }
 }
 file delete __synthesis_is_running__

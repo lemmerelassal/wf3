@@ -10,7 +10,7 @@ package mylibrary is
 
 
 
-    constant NUM_CORES: integer := 4;
+    constant NUM_CORES: integer := 1;
     constant entry_point : std_logic_vector(31 downto 0) := X"80010000";
     constant NUM_REGS: integer := 128;
     constant REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
@@ -38,11 +38,11 @@ package mylibrary is
     type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
     type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
 
+    type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
 
 
-    attribute syn_enum_encoding : string; attribute syn_enum_encoding of state_t : type is "onehot";
-
-    
+    attribute syn_enum_encoding : string;
+    attribute syn_enum_encoding of state_t, pc_sel_t : type is "onehot";    
 
 
 -- MMU
@@ -60,9 +60,6 @@ COMPONENT fifo_generator_0
     empty : OUT STD_LOGIC
   );
 END COMPONENT;
-
-signal rdy_for_dispatch, unit_selector_valid : std_logic;
-
 
 
 
@@ -84,17 +81,17 @@ END COMPONENT;
 
 -- ILA
 
-    -- component ila_0 PORT (
-    --   clk : in std_logic;
-    --   probe0 : in std_logic_vector(127 downto 0);
-    --   probe1 : in std_logic;
-    --   probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
-    --   probe5 : in std_logic_vector(NUM_CORES-1 downto 0);
-    --   probe6, probe7, probe8, probe9 : in std_logic;
-    --   probe10: in std_logic_vector(31 downto 0);
-    --   probe11, probe12, probe13, probe14 : in std_logic
-    -- );
-    -- end component;
+    component ila_0 PORT (
+      clk : in std_logic;
+      probe0 : in std_logic_vector(127 downto 0);
+      probe1 : in std_logic;
+      probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
+      probe5 : in std_logic_vector(3 downto 0);
+      probe6, probe7, probe8, probe9 : in std_logic;
+      probe10: in std_logic_vector(31 downto 0);
+      probe11, probe12, probe13, probe14 : in std_logic
+    );
+    end component;
 
 
 
@@ -120,10 +117,8 @@ END COMPONENT;
 
 -- writeback state machine
 
-signal wb_state, n_wb_state : integer range 0 to 31 := 6;
 
 
-signal fifos_initialized : std_logic;
 
 
     function decode_imm (instruction : std_logic_vector(31 downto 0)) return std_logic_vector;
@@ -159,6 +154,7 @@ signal fifos_initialized : std_logic;
     ) return std_logic;
 
     function get_eu_we (
+        -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -167,6 +163,7 @@ signal fifos_initialized : std_logic;
     ) return std_logic_vector;
 
     function get_update_rat (
+        -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -175,6 +172,7 @@ signal fifos_initialized : std_logic;
     ) return std_logic;
 
     function get_next_pc (
+        -- instruction_stable : std_logic;
         instruction, pc : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -182,7 +180,7 @@ signal fifos_initialized : std_logic;
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
 
-        ) return std_logic_vector;
+        ) return pc_sel_t; --std_logic_vector;
 
     function DoShift (
         value : std_logic_vector(31 downto 0); 
@@ -196,7 +194,7 @@ signal fifos_initialized : std_logic;
     function indexToArray (
         idx, maxidx : integer
     ) return std_logic_vector;
-    
+
   end mylibrary;
 
 
@@ -440,6 +438,7 @@ signal fifos_initialized : std_logic;
     -- we only update rat when:
     -- 1) requires writeback and 2) ready for dispatch
     function get_update_rat (
+        -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -448,6 +447,10 @@ signal fifos_initialized : std_logic;
     ) return std_logic is
         variable opcode : std_logic_vector(6 downto 0);
     begin
+        -- if instruction_stable = '0' then
+        --     return '0';
+        -- end if;
+
         opcode := instruction(6 downto 0);
         if (requires_writeback(instruction) = '1') then -- if it needs to be written back, we need to wait for a free EU
             if is_all(get_eu_we(instruction, register_allocation_table, locks, eu_busy, opcodes_supported),'0') = false then
@@ -459,6 +462,7 @@ signal fifos_initialized : std_logic;
     end function;
 
     function get_eu_we (
+        -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -475,6 +479,10 @@ signal fifos_initialized : std_logic;
         variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
 
     begin
+        -- if instruction_stable = '0' then
+        --     return temp_eu_we;
+        -- end if;
+
         funct7 := instruction(31 downto 25);
         rs2 := to_integer(unsigned(instruction(24 downto 20)));
         rs1 := to_integer(unsigned(instruction(19 downto 15)));
@@ -513,6 +521,7 @@ signal fifos_initialized : std_logic;
     end function;
 
     function get_next_pc (
+        -- instruction_stable : std_logic;
         instruction, pc : std_logic_vector(31 downto 0);
         register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
         locks : std_logic_vector(127 downto 0);
@@ -520,7 +529,7 @@ signal fifos_initialized : std_logic;
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
 
-        ) return std_logic_vector is
+        ) return pc_sel_t is --std_logic_vector is
         variable funct7 : std_logic_vector(6 downto 0);
         variable funct3 : std_logic_vector(2 downto 0);
         variable rs1,rs2,rd : integer range 0 to 31;
@@ -530,6 +539,13 @@ signal fifos_initialized : std_logic;
         variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
 
     begin
+        -- type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
+
+
+        -- if instruction_stable = '0' then
+        --     return PC_PLUS_ZERO; --return pc;
+        -- end if;
+
         funct7 := instruction(31 downto 25);
         rs2 := to_integer(unsigned(instruction(24 downto 20)));
         rs1 := to_integer(unsigned(instruction(19 downto 15)));
@@ -542,19 +558,19 @@ signal fifos_initialized : std_logic;
 
         if (requires_rs1(instruction) = '1') then
             if (locks(rs1_translated) = '1') then
-                return pc;
+                return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
         if (requires_rs2(instruction) = '1') then
             if (locks(rs2_translated) = '1') then
-                return pc;
+                return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
         if (requires_dispatch(instruction) = '1') then -- if it needs to be dispatched, we need to wait for a free EU
             if is_all(get_eu_we(instruction,register_allocation_table,locks,eu_busy,opcodes_supported),'0') = true then
-                return pc;
+                return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
@@ -565,67 +581,67 @@ signal fifos_initialized : std_logic;
         case opcode is
             when S_TYPE | I_TYPE_LOAD | U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>
                 --if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
-                    return pc + X"00000004";
+                    return PC_PLUS_FOUR; --return pc + X"00000004";
                 -- else
-                --     return pc;
+                --     return PC_PLUS_ZERO; --return pc;
                 -- end if;
             when J_TYPE_JAL =>
                 -- if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
-                    return pc + decode_imm(instruction);
+                    return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                 -- else
-                --     return pc;
+                --     return PC_PLUS_ZERO; --return pc;
                 -- end if;
             when J_TYPE_JALR =>
                 -- if ((to_integer(unsigned(eu_we)) /= 0) and (rd /= 0)) or (rd = 0) then
-                    return (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
+                    return RS1_PLUS_IMM; --return (reg_rs1 + decode_imm(instruction)) and X"FFFFFFFE";
                 -- else
-                --     return pc;
+                --     return PC_PLUS_ZERO; --return pc;
                 -- end if;
             when B_TYPE =>
                 case funct3 is
                     when "000" => -- BEQ
                         if signed(reg_rs1) = signed(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when "001" => -- BNE
                         if signed(reg_rs1) /= signed(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when "100" => -- BLT
                         if signed(reg_rs1) < signed(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when "101" => -- BGE
                         if signed(reg_rs1) >= signed(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when "110" => -- BLTU
                         if unsigned(reg_rs1) < unsigned(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when "111" => -- BGEU
                         if unsigned(reg_rs1) >= unsigned(reg_rs2) then
-                            return pc + decode_imm(instruction);
+                            return PC_PLUS_IMM; --return pc + decode_imm(instruction);
                         else
-                            return pc + X"00000004";
+                            return PC_PLUS_FOUR; --return pc + X"00000004";
                         end if;
                     when others =>
-                        return entry_point; -- error
+                        return PC_ENTRY_POINT; --entry_point; -- error
                 end case;
             when others =>
-                return entry_point; -- error
+                return PC_ENTRY_POINT; --entry_point; -- error
         end case;
-        return pc;
+        return PC_PLUS_ZERO; --return pc;
     end function;
 
 
