@@ -10,7 +10,7 @@ package mylibrary is
 
 
 
-    constant NUM_CORES: integer := 1;
+    constant NUM_CORES: integer := 2;
     constant entry_point : std_logic_vector(31 downto 0) := X"80010000";
     constant NUM_REGS: integer := 128;
     constant REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I
@@ -36,7 +36,7 @@ package mylibrary is
     type instruction_entry_t is array (natural range <>) of std_logic_vector(162 downto 0);
     type INT_ARRAY is array (natural range <>) of integer;
     type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
-    type mmu_state_t is (FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
+    type mmu_state_t is (MMU_INIT, FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
 
     type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
 
@@ -156,8 +156,9 @@ END COMPONENT;
     function get_eu_we (
         -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
+        -- register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        -- locks : std_logic_vector(127 downto 0);
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
     ) return std_logic_vector;
@@ -165,18 +166,17 @@ END COMPONENT;
     function get_update_rat (
         -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
+        -- register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        -- locks : std_logic_vector(127 downto 0);
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
     ) return std_logic;
 
     function get_next_pc (
         -- instruction_stable : std_logic;
-        instruction, pc : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
-        registers : word_t(NUM_REGS-1 downto 0);
+        instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
 
@@ -440,8 +440,9 @@ END COMPONENT;
     function get_update_rat (
         -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
+        -- register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        -- locks : std_logic_vector(127 downto 0);
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
     ) return std_logic is
@@ -453,7 +454,9 @@ END COMPONENT;
 
         opcode := instruction(6 downto 0);
         if (requires_writeback(instruction) = '1') then -- if it needs to be written back, we need to wait for a free EU
-            if is_all(get_eu_we(instruction, register_allocation_table, locks, eu_busy, opcodes_supported),'0') = false then
+            if is_all(get_eu_we(instruction, rs1_lock_status, rs2_lock_status,
+            --register_allocation_table, locks, 
+            eu_busy, opcodes_supported),'0') = false then
                 return '1';
             end if;
             return '0';
@@ -464,8 +467,9 @@ END COMPONENT;
     function get_eu_we (
         -- instruction_stable : std_logic;
         instruction : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
+        -- register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
+        -- locks : std_logic_vector(127 downto 0);
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
     ) return std_logic_vector is
@@ -490,17 +494,19 @@ END COMPONENT;
         rd := to_integer(unsigned(instruction(11 downto 7)));
         opcode := instruction(6 downto 0);
         
-        rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
-        rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
+        -- rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
+        -- rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
 
         if (requires_rs1(instruction) = '1') then
-            if (locks(rs1_translated) = '1') then
+            -- if (locks(rs1_translated) = '1') then
+            if rs1_lock_status = '1' then
                 return temp_eu_we;
             end if;
         end if;
 
         if (requires_rs2(instruction) = '1') then
-            if (locks(rs2_translated) = '1') then
+            -- if (locks(rs2_translated) = '1') then
+            if rs2_lock_status = '1' then
                 return temp_eu_we;
             end if;
         end if;
@@ -522,10 +528,8 @@ END COMPONENT;
 
     function get_next_pc (
         -- instruction_stable : std_logic;
-        instruction, pc : std_logic_vector(31 downto 0);
-        register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0);
-        locks : std_logic_vector(127 downto 0);
-        registers : word_t(NUM_REGS-1 downto 0);
+        instruction, pc, reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+        rs1_lock_status, rs2_lock_status : std_logic;
         eu_busy : std_logic_vector(NUM_CORES downto 0);
         opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
 
@@ -536,7 +540,7 @@ END COMPONENT;
         variable rs1_translated, rs2_translated : integer range 0 to 127;
         variable opcode : std_logic_vector(6 downto 0);
 
-        variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
+        -- variable reg_rs1, reg_rs2 : std_logic_vector(31 downto 0);
 
     begin
         -- type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
@@ -553,30 +557,31 @@ END COMPONENT;
         rd := to_integer(unsigned(instruction(11 downto 7)));
         opcode := instruction(6 downto 0);
         
-        rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
-        rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
+        -- rs1_translated := to_integer(unsigned(register_allocation_table(rs1)));
+        -- rs2_translated := to_integer(unsigned(register_allocation_table(rs2)));
 
         if (requires_rs1(instruction) = '1') then
-            if (locks(rs1_translated) = '1') then
+            if rs1_lock_status = '1' then --(locks(rs1_translated) = '1') then
                 return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
         if (requires_rs2(instruction) = '1') then
-            if (locks(rs2_translated) = '1') then
+            if rs2_lock_status = '1' then --(locks(rs2_translated) = '1') then
                 return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
         if (requires_dispatch(instruction) = '1') then -- if it needs to be dispatched, we need to wait for a free EU
-            if is_all(get_eu_we(instruction,register_allocation_table,locks,eu_busy,opcodes_supported),'0') = true then
+            if is_all(get_eu_we(instruction, rs1_lock_status, rs2_lock_status, --register_allocation_table,locks,
+            eu_busy,opcodes_supported),'0') = true then
                 return PC_PLUS_ZERO; --return pc;
             end if;
         end if;
 
 
-        reg_rs1 := registers(rs1_translated);
-        reg_rs2 := registers(rs2_translated);
+        -- reg_rs1 := registers(rs1_translated);
+        -- reg_rs2 := registers(rs2_translated);
 
         case opcode is
             when S_TYPE | I_TYPE_LOAD | U_TYPE_LUI | U_TYPE_AUIPC | R_TYPE | I_TYPE =>

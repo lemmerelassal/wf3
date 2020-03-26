@@ -3,154 +3,114 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 use IEEE.std_logic_unsigned.all;
 
-entity registerFile is
+
+use IEEE.math_real."ceil";
+use IEEE.math_real."log2";
+
+library work;
+use work.mylibrary.all;
+
+entity registerfile is
   Port (
     rst, clk : in std_logic;
 
-    awaiting_writeback : out std_logic;
-
     -- Dispatcher side
-    rs1_addr : in std_logic_vector(6 downto 0);
+    rs1_addr : in integer range 0 to REG_COUNT-1;
     rs1_dout : out std_logic_vector(31 downto 0);
     rs1_lock_status : out std_logic;
 
-    rs2_addr : in std_logic_vector(6 downto 0);
+    rs2_addr : in integer range 0 to REG_COUNT-1;
     rs2_dout : out std_logic_vector(31 downto 0);
     rs2_lock_status : out std_logic;
 
-    rd_addr : in std_logic_vector(6 downto 0);
-    rd_new_lock_value : in std_logic_vector(2 downto 0);
-    rd_we : in std_logic;
+    rd_addr : in integer range 0 to REG_COUNT-1;
+    rd_vaddr : out std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
+    rd_update : in std_logic;
+
+    awaiting_writeback : out std_logic;
 
     -- Writeback side
-    wb1_addr : in std_logic_vector(6 downto 0);
-    wb1_din : in std_logic_vector(31 downto 0);
-    wb1_we : in std_logic;
+    wb_addr : in integer range 0 to NUM_REGS-1;
+    wb_din : in std_logic_vector(31 downto 0);
+    wb_we : in std_logic;
 
-    wb2_addr : in std_logic_vector(6 downto 0);
-    wb2_din : in std_logic_vector(31 downto 0);
-    wb2_we : in std_logic;
-
-    wb3_addr : in std_logic_vector(6 downto 0);
-    wb3_din : in std_logic_vector(31 downto 0);
-    wb3_we : in std_logic;
-
-    wb4_addr : in std_logic_vector(6 downto 0);
-    wb4_din : in std_logic_vector(31 downto 0);
-    wb4_we : in std_logic;
-
-    wb5_addr : in std_logic_vector(6 downto 0);
-    wb5_din : in std_logic_vector(31 downto 0);
-    wb5_we : in std_logic;
-
-    wb6_addr : in std_logic_vector(6 downto 0);
-    wb6_din : in std_logic_vector(31 downto 0);
-    wb6_we : in std_logic;
-
-    wb7_addr : in std_logic_vector(6 downto 0);
-    wb7_din : in std_logic_vector(31 downto 0);
-    wb7_we : in std_logic
+    rat_index_fifo_initialized : out std_logic
 
   );
-end registerFile;
+end registerfile;
 
-architecture behavioural of registerFile is
+architecture behavioural of registerfile is
+
+    COMPONENT rat_index_fifo
+    PORT (
+      clk : IN STD_LOGIC;
+      rst : IN STD_LOGIC;
+      din : IN STD_LOGIC_VECTOR(6 DOWNTO 0);
+      wr_en : IN STD_LOGIC;
+      rd_en : IN STD_LOGIC;
+      dout : OUT STD_LOGIC_VECTOR(6 DOWNTO 0);
+      full : OUT STD_LOGIC;
+      empty : OUT STD_LOGIC
+    );
+  END COMPONENT;
 
     constant NUM_REGS : integer := 128;
 
     -- Registers
-    type registers_t is array (NUM_REGS-1 downto 0) of std_logic_vector(31 downto 0);
-    signal registers : registers_t := (others => (others => '0'));
+    type register_t is array (NUM_REGS-1 downto 0) of std_logic_vector(31 downto 0);
+    signal registers : register_t := (others => (others => '0'));
 
-    type lock_t is array (natural range <>) of std_logic_vector(2 downto 0);
-    signal locks : lock_t(NUM_REGS-1 downto 0) := (others => (others => '0'));
-
-    --attribute syn_ramstyle : string;
---    attribute syn_ramstyle of registers : signal is "rw_check";
-
-
-    --attribute noprune: boolean; attribute noprune of data_in_r: signal is true;
-
+    signal register_allocation_table : rat_idx_t(REG_COUNT-1 downto 0); -- 32 entries containing addresses to 128 registers
+    signal rat_index, rat_index_r : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0) := (others => '0');
+    signal locks : std_logic_vector(NUM_REGS-1 downto 0) := (others => '0'); --lock_t(NUM_REGS-1 downto 0) := (others => 0); -- unlocked by default
+    signal rat_index_fifo_din, rat_index_fifo_dout : std_logic_vector(6 downto 0);
+    signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty: std_logic;
+    signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
 
 begin
 
-    process(rst, clk)
+    rd_vaddr <= rat_index;
+
+    i_rat_index_fifo : rat_index_fifo
+    PORT MAP (
+      clk => clk,
+      rst => rst,
+      din => rat_index_fifo_din,
+      wr_en => rat_index_fifo_wr_en,
+      rd_en => rat_index_fifo_rd_en,
+      dout => rat_index_fifo_dout,
+      full => rat_index_fifo_full,
+      empty => rat_index_fifo_empty
+    );
+
+    process(rst,clk)
     begin
         if rst = '1' then
+            rat_index_state <= X"20"; --(others => '0');
             registers <= (others => (others => '0'));
-            locks <= (others => (others => '0'));
+            rat_index <= (others => '0');
+            for i in 0 to REG_COUNT-1 loop
+                register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
+                -- register_allocation_table <= (others => (others => '0'));
+            end loop;
 
-            rs1_dout <= (others => '0');
-            rs2_dout <= (others => '0');
-            rs1_lock_status <= '0';
-            rs2_lock_status <= '0';
-            
         elsif rising_edge(clk) then
+            rat_index_state <= n_rat_index_state;
+            if rd_update = '1' then
+                register_allocation_table(rd_addr) <= rat_index;
+                rat_index <= rat_index_fifo_dout;
+            end if;
 
-            rs1_dout <= (others => '0');
-            rs2_dout <= (others => '0');
-            awaiting_writeback <= '0';
-            rs1_lock_status <= '0';
-            rs2_lock_status <= '0';
 
-            for i in 1 to NUM_REGS-1 loop
-                if locks(i) /= "000" then
-                    awaiting_writeback <= '1';
+            for i in 0 to NUM_REGS-1 loop
+
+                if (rd_update = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = '0') then
+                    locks(i) <= '1';
                 end if;
 
-
-                if (to_integer(unsigned(rs1_addr)) = i) then
-                    rs1_dout <= registers(i);
-                    if locks(i) /= "000" then
-                        rs1_lock_status <= '1';
-                    end if;
-                end if;
-
-                if (to_integer(unsigned(rs2_addr)) = i) then
-                    rs2_dout <= registers(i);
-                    if locks(i) /= "000" then
-                        rs2_lock_status <= '1';
-                    end if;
-                end if;
-
-
-                if (rd_we = '1') and (i = to_integer(unsigned(rd_addr))) and (locks(i) = "000") then
-                    locks(i) <= rd_new_lock_value;
-                end if;
-
-                if (wb1_we = '1') and (i = to_integer(unsigned(wb1_addr))) and (locks(i) = "001")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb1_din;
-                end if;
-
-                if (wb2_we = '1') and (i = to_integer(unsigned(wb2_addr))) and (locks(i) = "010")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb2_din;
-                end if;
-
-                if (wb3_we = '1') and (i = to_integer(unsigned(wb3_addr))) and (locks(i) = "011")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb3_din;
-                end if;
-
-                if (wb4_we = '1') and (i = to_integer(unsigned(wb4_addr))) and (locks(i) = "100")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb4_din;
-                end if;
-
-                if (wb5_we = '1') and (i = to_integer(unsigned(wb5_addr))) and (locks(i) = "101")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb5_din;
-                end if;
-
-                if (wb6_we = '1') and (i = to_integer(unsigned(wb6_addr))) and (locks(i) = "110")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb6_din;
-                end if;
-
-                if (wb7_we = '1') and (i = to_integer(unsigned(wb7_addr))) and (locks(i) = "111")  then
-                    locks(i) <= "000";
-                    registers(i) <= wb7_din;
+                if (wb_we = '1') and (i = wb_addr) then
+                    registers(i) <= wb_din;
+                    locks(i) <= '0';
                 end if;
 
             end loop;
@@ -159,5 +119,60 @@ begin
     end process;
 
 
+
+    process(rs1_addr, rs2_addr, register_allocation_table, locks, rat_index_state, rd_update, register_allocation_table,rat_index_fifo_full)
+    begin
+
+        rs1_lock_status <= '0';
+        rs2_lock_status <= '0';
+        
+        rs1_dout <= (others => '0');
+        rs2_dout <= (others => '0');
+
+        awaiting_writeback <= '0';
+
+        n_rat_index_state <= rat_index_state;
+        rat_index_fifo_initialized <= '0';
+        rat_index_fifo_rd_en <= '0';
+        rat_index_fifo_wr_en <= '0';
+        rat_index_fifo_din <= (others => '0');
+
+        case to_integer(unsigned(rat_index_state)) is
+            when 0 to 127 =>
+                rat_index_fifo_din <= rat_index_state(6 downto 0);
+
+                if rat_index_fifo_full = '0' then
+                    rat_index_fifo_wr_en <= '1';
+                    n_rat_index_state <= rat_index_state + X"01";
+                end if;
+            when 128 =>
+                rat_index_fifo_initialized <= '1';
+                rat_index_fifo_rd_en <= '1';
+                n_rat_index_state <= X"81";
+            when others =>
+                rat_index_fifo_din <= register_allocation_table(rd_addr);
+                rat_index_fifo_initialized <= '1';
+                rat_index_fifo_rd_en <= rd_update;
+                if register_allocation_table(rd_addr) /= 0 then
+                    rat_index_fifo_wr_en <= rd_update;
+                end if;
+        end case;
+
+        for i in 0 to NUM_REGS-1 loop
+            if locks(i) /= '0' then
+                awaiting_writeback <= '1';
+            end if;
+
+            if (rs1_addr /= 0) and (register_allocation_table(rs1_addr) = i) then
+                rs1_dout <= registers(i);
+                rs1_lock_status <= locks(i);
+            end if;
+
+            if (rs2_addr /= 0) and (register_allocation_table(rs2_addr) = i) then
+                rs2_dout <= registers(i);
+                rs2_lock_status <= locks(i);
+            end if;
+        end loop;
+    end process;
 
 end behavioural;

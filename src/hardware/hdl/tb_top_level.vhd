@@ -55,6 +55,6 @@ begin
     
     
 clk <= not clk after 5 ns;
-rst <= '0' after 100 ns;
+rst <= '0' after 500 ns;
 
 end Behavioral;

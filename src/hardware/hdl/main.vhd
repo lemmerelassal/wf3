@@ -228,7 +228,7 @@ quarter_clk <=  '1' when clk_counter(2 downto 0) >= "100" else '0';
 eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
 
 
---slow_clk <= eighth_clk;
+slow_clk <= eighth_clk;
 
 
   --clk <= CLK100MHZ;
@@ -236,12 +236,11 @@ eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
 
   inst_rdy <= '1';
 
-  i_clk_wiz_0: clk_wiz_0 PORT MAP
-(
-  CLK100MHZ => clk, reset => rst,
-  clk_out1 => slow_clk, 
-  locked => pll_locked
- );
+--   i_clk_wiz_0: clk_wiz_0 PORT MAP (
+--   CLK100MHZ => clk, reset => rst,
+--   clk_out1 => slow_clk, 
+--   locked => pll_locked
+--  );
 
     i_gpio : gpio PORT MAP (
     rst => rst, clk => clk,
@@ -312,7 +311,7 @@ eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
       );
 
     i_cpu: cpu PORT MAP (
-        rst => not pll_locked, clk => clk, slow_clk => slow_clk,
+        rst => rst, clk => clk, slow_clk => slow_clk,
     
         -- Instruction memory bus
         inst_width => inst_width, inst_addr => inst_addr, inst_rdata => inst_rdata, inst_re => inst_re, inst_rdy => inst_rdy,
