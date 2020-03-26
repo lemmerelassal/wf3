@@ -97,10 +97,6 @@ architecture behavioural of cpu is
 
     -- -- Debug
     signal needs_rs1, needs_rs2, do_writeback : std_logic;
-    signal translated_rs1, translated_rs2 : std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
-
-    signal registerfile_context : word_t(31 downto 0);
-
 
     -- MMU
     signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
@@ -124,7 +120,6 @@ architecture behavioural of cpu is
     signal selected : std_logic_vector(127 downto 0) := (others => '0');
     signal i_inst_addr: std_logic_vector(31 downto 0);
     signal fifos_initialized : std_logic;
-    signal rdy_for_dispatch, unit_selector_valid : std_logic;
 
     signal pc_r, inst_rdata_r : std_logic_vector(31 downto 0);
 
@@ -224,20 +219,18 @@ begin
     );
 
 
-    unit_selector_valid <= get_unit_selector_valid(inst_rdata, eu_busy, opcodes_supported);
-    rdy_for_dispatch <=  ready_for_dispatch(inst_rdata, rs1_lock_status, rs2_lock_status);
-    needs_rs1 <= requires_rs1(inst_rdata);
-    needs_rs2 <= requires_rs2(inst_rdata);
-    do_writeback <= requires_writeback(inst_rdata);
+    needs_rs1 <= requires_rs1(inst_rdata_r);
+    needs_rs2 <= requires_rs2(inst_rdata_r);
+    do_writeback <= requires_writeback(inst_rdata_r);
 
-    inst_addr <= pc; --i_inst_addr;
+    inst_addr <= i_inst_addr;
     
-    rs2 <= to_integer(unsigned(inst_rdata(24 downto 20)));
-    rs1 <= to_integer(unsigned(inst_rdata(19 downto 15)));
-    rd <= to_integer(unsigned(inst_rdata(11 downto 7)));
-    opcode <= inst_rdata(6 downto 0);
+    rs2 <= to_integer(unsigned(inst_rdata_r(24 downto 20)));
+    rs1 <= to_integer(unsigned(inst_rdata_r(19 downto 15)));
+    rd <= to_integer(unsigned(inst_rdata_r(11 downto 7)));
+    opcode <= inst_rdata_r(6 downto 0);
 
-    funct3 <= inst_rdata(14 downto 12);
+    funct3 <= inst_rdata_r(14 downto 12);
 
 
     inst_width <= "10";
@@ -245,7 +238,7 @@ begin
 
 
 
-    fsm: process(eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata, eu_busy, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status) --, locks, register_allocation_table, registers)
+    fsm: process(eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata_r, eu_busy, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status) --, locks, register_allocation_table, registers)
     -- variable n_pc_sel : pc_sel_t; --std_logic_vector(31 downto 0);
     begin
         n_state <= state;
@@ -266,9 +259,9 @@ begin
                     n_state <= EXECUTE;
                 end if;
             when EXECUTE =>
-                n_pc_sel <= get_next_pc(inst_rdata, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
-                update_rat <= get_update_rat(inst_rdata,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
-                eu_we <=  get_eu_we(inst_rdata,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                n_pc_sel <= get_next_pc(inst_rdata_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                update_rat <= get_update_rat(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                eu_we <=  get_eu_we(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
             when PANIC =>
                 err <= '1';
             when others =>
@@ -342,7 +335,7 @@ end process;
 
 process(rst, clk)--, use_rd(instruction) = '1' then --update_rat)
 begin
-    -- if rising_edge(clk) then
+    if rising_edge(clk) then
 
         if rst = '1' then
 
@@ -378,8 +371,8 @@ begin
             eu_wb_fifo_empty_r <= (others => '1');
             mmu_wb_fifo_empty_r <= '1';
             wb_state <= NUM_CORES+2;
-        -- else
-        elsif rising_edge(clk) then
+        else
+        -- elsif rising_edge(clk) then
 
             for i in 0 to NUM_CORES-1 loop
 
@@ -399,19 +392,6 @@ begin
                     end if;
                 end if;
             end loop;
-
-            -- for i in 0 to NUM_REGS-1 loop
-
-            --     if (update_rat = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = '0') then
-            --         locks(i) <= '1';
-            --     end if;
-
-            --     if (registerfile_wb_we = '1') and (i = to_integer(unsigned(registerfile_wb_waddr))) then
-            --         registers(i) <= registerfile_wb_wdata;
-            --         locks(i) <= '0';
-            --     end if;
-
-            -- end loop;
 
             pc_r <= pc;
             eu_we_r <= eu_we;
@@ -433,7 +413,7 @@ begin
 
 
         end if;
-    -- end if;
+    end if;
 end process;
 
 process(rst,slow_clk) --clk)--,eu_clk)

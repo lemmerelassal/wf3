@@ -136,11 +136,6 @@ END COMPONENT;
         instruction : std_logic_vector(31 downto 0)
     ) return std_logic;
 
-    function get_unit_selector_valid (
-        instruction: std_logic_vector(31 downto 0);
-        eu_busy: std_logic_vector(NUM_CORES downto 0);
-        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
-    ) return std_logic;
 
     function get_unit_selector (
         instruction: std_logic_vector(31 downto 0);
@@ -346,48 +341,7 @@ END COMPONENT;
     end function;
 
 
-    function get_unit_selector_valid (
-        instruction: std_logic_vector(31 downto 0);
-        eu_busy: std_logic_vector(NUM_CORES downto 0);
-        opcodes_supported: opcodes_supported_t(NUM_CORES downto 0)
-    ) return std_logic is
-        variable opcode : std_logic_vector(6 downto 0);
-    begin
-        opcode := instruction(6 downto 0);
-
-        -- if (opcode = S_TYPE) and (mmu_fifo_full = '0') then
-        --     return '1';
-        -- end if;
-        -- if pc = X"800105bc" then
-        --     return '1';
-        -- end if;
-
-        -- if pc = X"800104e8" then
-        --     return '1';
-        -- end if;
-
-        -- if pc = X"800104fc" then
-        --     return '1';
-        -- end if;
-
-        -- if pc = X"80010500" then
-        --     return '1';
-        -- end if;
-
-        -- if pc = X"80010504" then
-        --     return '1';
-        -- end if;
-
-
-        for i in NUM_CORES downto 0 loop
-            if opcodes_supported(i)(to_integer(unsigned(opcode))) = '1' then
-                if eu_busy(i) = '0' then --(fifo_empty(i) = '1') or (fifo_full(i) = '0') then
-                    return '1';
-                end if;
-            end if;
-        end loop;
-        return '0';
-    end function;
+    
 
     function get_unit_selector (
         instruction: std_logic_vector(31 downto 0);
