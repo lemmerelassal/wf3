@@ -160,7 +160,7 @@ COMPONENT registerfile is
 
 begin
 
-    process(n_pc_sel, pc, inst_rdata) --, register_allocation_table, registers)
+    process(n_pc_sel, reg_rs1, pc, inst_rdata) --, register_allocation_table, registers)
     begin
         case n_pc_sel is
             when PC_ENTRY_POINT =>
@@ -476,7 +476,7 @@ begin
         end if;
 end process;
 
-process(mmu_fifo_full, eu_instruction_valid_slow, cti_fast, cti_slow, cto_slow, ctwb_slow, eu_we_r, ctwb_fast) --, result_r) -- all but MMU
+process(mmu_fifo_full, cti_fast, cti_slow, cto_slow, ctwb_slow, eu_we_r, ctwb_fast) --, result_r) -- all but MMU
 begin
     eu_busy(NUM_CORES) <= mmu_fifo_full;
 

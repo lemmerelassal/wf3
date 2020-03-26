@@ -93,6 +93,7 @@ begin
                 register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
                 -- register_allocation_table <= (others => (others => '0'));
             end loop;
+            locks <= (others => '0');
 
         elsif rising_edge(clk) then
             rat_index_state <= n_rat_index_state;
@@ -120,7 +121,7 @@ begin
 
 
 
-    process(rs1_addr, rs2_addr, register_allocation_table, locks, rat_index_state, rd_update, register_allocation_table,rat_index_fifo_full)
+    process(rd_addr, rs1_addr, rs2_addr, register_allocation_table, locks, rat_index_state, rd_update, register_allocation_table,rat_index_fifo_full)
     begin
 
         rs1_lock_status <= '0';
