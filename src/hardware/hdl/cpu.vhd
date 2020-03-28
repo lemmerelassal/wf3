@@ -36,6 +36,9 @@ architecture behavioural of cpu is
     constant bad_instr_result : std_logic_vector(31 downto 0) := X"DEADBEEF";
 
     -- DISPATCHER
+
+
+
     signal state, n_state : state_t;
     signal rs1, rs2, rd : integer range 0 to REG_COUNT-1;
     signal n_pc_sel : pc_sel_t := PC_ENTRY_POINT;
@@ -103,6 +106,7 @@ architecture behavioural of cpu is
     signal mmu_state, n_mmu_state : mmu_state_t;
     signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_fifo_we, mmu_wb_we : std_logic;
     signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
+    signal i_data_wdata : std_logic_vector(31 downto 0);
 
 
     signal mmu_instruction, mmu_pc, imm_mmu : std_logic_vector(31 downto 0);
@@ -120,6 +124,7 @@ architecture behavioural of cpu is
     signal selected : std_logic_vector(127 downto 0) := (others => '0');
     signal i_inst_addr: std_logic_vector(31 downto 0);
     signal fifos_initialized : std_logic;
+    signal update_pc : std_logic;
 
     signal pc_r, inst_rdata_r : std_logic_vector(31 downto 0);
 
@@ -158,37 +163,62 @@ COMPONENT registerfile is
     );
     END COMPONENT;
 
+    COMPONENT pccalc is
+        Port (
+            instruction, pc, reg_rs1, reg_rs2 : in std_logic_vector(31 downto 0);
+            n_pc : out std_logic_vector(31 downto 0)
+        );
+      END COMPONENT;
+
 begin
 
-    process(n_pc_sel, reg_rs1, pc, inst_rdata) --, register_allocation_table, registers)
-    begin
-        case n_pc_sel is
-            when PC_ENTRY_POINT =>
-                n_pc <= entry_point;
-            when PC_PLUS_FOUR =>
-                n_pc <= pc + X"00000004";
-            when PC_PLUS_IMM =>
-                n_pc <= pc + decode_imm(inst_rdata);
-            when RS1_PLUS_IMM =>
-                n_pc <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
-            when others => --PC_PLUS_ZERO =>
-                n_pc <= pc;
-        end case;
-    end process;
+    -- process(n_pc_sel, reg_rs1, pc, inst_rdata) --, register_allocation_table, registers)
+    -- begin
+    --     case n_pc_sel is
+    --         when PC_ENTRY_POINT =>
+    --             n_pc <= entry_point;
+    --         when PC_PLUS_FOUR =>
+    --             n_pc <= pc + X"00000004";
+    --         when PC_PLUS_IMM =>
+    --             n_pc <= pc + decode_imm(inst_rdata);
+    --         when RS1_PLUS_IMM =>
+    --             n_pc <= (reg_rs1 + decode_imm(inst_rdata)) and X"FFFFFFFE";
+    --         when others => --PC_PLUS_ZERO =>
+    --             n_pc <= pc;
+    --     end case;
+    -- end process;
 
     i_data_addr <=  mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
 
-    -- i_ila_0: ila_0 PORT MAP(
-    --     clk => clk,
-    --     probe0 => locks,
-    --     probe1 => slow_clk,
-    --     probe2 => inst_rdata, probe3 => pc, probe4 => n_pc,
-    --     probe5 => (others => '0'), --eu_wb_fifo_we,
-    --     probe6 => mmu_fifo_we, probe7 => mmu_fifo_re, probe8 => mmu_fifo_full, probe9 => update_rat,
-    --     probe10 => i_data_addr,
-    --     probe11 => rst, probe12 => eu_we(0), probe13 => data_rdy, probe14 => data_wack
-    -- );
+    i_ila_0 : ila_0
+    PORT MAP (
+        clk => clk,
+    
+    
+    
+        probe0 => i_inst_addr, 
+        probe1 => pc, 
+        probe2 => n_pc, 
+        probe3 => inst_rdata, 
+        probe4 => inst_rdata_r, 
+        probe5 => (others => rs1_lock_status), 
+        probe6 => (others => rs2_lock_status), 
+        probe7 => eu_we, 
+        probe8 => i_data_addr, 
+        probe9 => data_rdata, 
+        probe10 => i_data_wdata, 
+        probe11 => (others => data_wack),
+        probe12 => (others => data_rdy)
+    );
 
+    i_pccalc: pccalc
+    PORT MAP (
+        instruction => inst_rdata_r, 
+        pc => pc, 
+        reg_rs1 => reg_rs1, 
+        reg_rs2 => reg_rs2,
+        n_pc => n_pc
+    );
     
     i_registerfile: registerfile
     PORT MAP (
@@ -224,6 +254,8 @@ begin
     do_writeback <= requires_writeback(inst_rdata_r);
 
     inst_addr <= i_inst_addr;
+
+    i_data_wdata <= mmu_fifo_rdata(63 downto 32);
     
     rs2 <= to_integer(unsigned(inst_rdata_r(24 downto 20)));
     rs1 <= to_integer(unsigned(inst_rdata_r(19 downto 15)));
@@ -238,11 +270,12 @@ begin
 
 
 
-    fsm: process(eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata_r, eu_busy, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status) --, locks, register_allocation_table, registers)
+    fsm: process(eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata_r, eu_busy, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status, n_pc) --, locks, register_allocation_table, registers)
     -- variable n_pc_sel : pc_sel_t; --std_logic_vector(31 downto 0);
     begin
         n_state <= state;
-        n_pc_sel <= PC_PLUS_ZERO;
+        -- n_pc_sel <= PC_PLUS_ZERO;
+        -- n_pc <= pc;
         inst_re <= '0';
         err <= '0';
 
@@ -250,18 +283,41 @@ begin
         i_inst_addr <= pc;
 
         eu_we <= (others => '0');
+        update_pc <= '0';
 
         case state is
             when INIT =>
-                n_pc_sel <= PC_ENTRY_POINT;
+                -- n_pc_sel <= PC_ENTRY_POINT;
+                -- n_pc <= entry_point;
                 i_inst_addr <= entry_point;
                 if (rat_index_fifo_initialized = '1') and (is_all(eu_wb_fifo_full,'1') = false) and (fifos_initialized = '1') then
                     n_state <= EXECUTE;
+                    -- update_pc <= '1';
                 end if;
             when EXECUTE =>
-                n_pc_sel <= get_next_pc(inst_rdata_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
-                update_rat <= get_update_rat(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
-                eu_we <=  get_eu_we(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+
+                if (((requires_rs1(inst_rdata) = '1') and (rs1_lock_status = '0')) or (requires_rs1(inst_rdata) = '0'))
+                and (((requires_rs2(inst_rdata) = '1') and (rs2_lock_status = '0')) or (requires_rs2(inst_rdata) = '0'))
+                and (((requires_dispatch(inst_rdata) = '1') and is_all(get_eu_we(inst_rdata, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(inst_rdata) = '0'))
+
+                then
+                    -- n_pc_sel <= get_next_pc(inst_rdata_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                    update_pc <= '1';
+                    update_rat <= get_update_rat(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                    eu_we <=  get_eu_we(inst_rdata_r,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
+                    i_inst_addr <= n_pc;
+                    -- n_state <= FETCH_INSTRUCTION;
+                end if;
+
+            -- when EXTRA_CYCLE =>
+            --     n_state <= FETCH_INSTRUCTION;
+
+
+            -- when FETCH_INSTRUCTION =>
+            --     i_inst_addr <= n_pc;
+            --     update_pc <= '1';
+            --     n_state <= EXECUTE;
+
             when PANIC =>
                 err <= '1';
             when others =>
@@ -401,7 +457,11 @@ begin
             reg_rs1_r <= reg_rs1;        
             wb_state <= n_wb_state;
             -- rat_index_state <= n_rat_index_state;
-            pc <= n_pc;
+
+            if update_pc = '1' then
+                pc <= n_pc;
+            end if;
+
             state <= n_state;
 
 

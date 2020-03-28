@@ -186,16 +186,6 @@ type addr_t is array (natural range <>) of std_logic_vector(19 downto 0);
 signal i_mem_rdata : mem_rdata_t(PERIPHERAL_MAX-1 downto 0) := (others => (others => '0'));
 
 
-
---- ILA
-
-component ila_1 PORT (
-    clk : in std_logic;
-    probe0, probe1, probe2, probe3, probe4, probe5, probe6 : in std_logic
-  );
-  end component;
-
-
   signal slow_clk : std_logic;
 
   
@@ -212,7 +202,28 @@ end component;
 
 signal pll_locked : std_logic;
 
+
+-- signal rstdebouncecounter : integer range 0 to 262143 := 262143;
+
+
 begin
+
+
+  -- process(btn, clk)
+  -- begin
+  --   if (btn(0) or btn(1) or btn(2) or btn(3)) = '1' then
+  --     rstdebouncecounter <= 0;
+  --   elsif rising_edge(clk) then
+  --     if rstdebouncecounter /= 262143 then
+  --       rstdebouncecounter <= rstdebouncecounter + 1;
+  --     end if;
+  --   end if;
+  -- end process;
+
+  -- rst <= '0' when rstdebouncecounter = 262143 else '1';
+
+  clk <= CLK100MHZ;
+
 
   process(rst, clk)
 begin
@@ -230,8 +241,6 @@ eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
 
 slow_clk <= eighth_clk;
 
-
-  --clk <= CLK100MHZ;
   rst <= btn(0) or btn(1) or btn(2) or btn(3);
 
   inst_rdy <= '1';
@@ -335,7 +344,6 @@ slow_clk <= eighth_clk;
     --     we => registerfile_we
     --   );
 
-      clk <= CLK100MHZ;
 
 led(3 downto 0) <= int_gpio(3 downto 0);
 

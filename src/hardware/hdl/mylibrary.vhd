@@ -26,24 +26,21 @@ package mylibrary is
     constant J_TYPE_JALR    : std_logic_vector(6 downto 0) := "1100111"; -- JALR
 
 
-    
+    type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
+    type state_t is (INIT, EXECUTE, FETCH_INSTRUCTION, EXTRA_CYCLE, PANIC);
     type word_t is array (natural range <>) of std_logic_vector(31 downto 0);
     type opcodes_supported_t is array (natural range <>) of std_logic_vector(127 downto 0);
     type lock_t is array (natural range <>) of integer range 0 to NUM_CORES;
     type eu_wb_addr_t is array (natural range <>) of integer range 0 to NUM_REGS-1;
     type rat_idx_t is array(natural range <>) of std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
-    type state_t is (INIT, EXECUTE, FETCH_INSTRUCTION, PANIC);
     type instruction_entry_t is array (natural range <>) of std_logic_vector(162 downto 0);
     type INT_ARRAY is array (natural range <>) of integer;
     type wb_fifo_data_t is array (natural range <>) of std_logic_vector(38 downto 0);
     type mmu_state_t is (MMU_INIT, FETCH_FROM_FIFO, EXECUTE, WRITEBACK);
 
-    type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
-
-
+    
     attribute syn_enum_encoding : string;
     attribute syn_enum_encoding of state_t, pc_sel_t : type is "onehot";    
-
 
 -- MMU
 
@@ -81,17 +78,26 @@ END COMPONENT;
 
 -- ILA
 
-    component ila_0 PORT (
-      clk : in std_logic;
-      probe0 : in std_logic_vector(127 downto 0);
-      probe1 : in std_logic;
-      probe2, probe3, probe4 : in std_logic_vector(31 downto 0);
-      probe5 : in std_logic_vector(3 downto 0);
-      probe6, probe7, probe8, probe9 : in std_logic;
-      probe10: in std_logic_vector(31 downto 0);
-      probe11, probe12, probe13, probe14 : in std_logic
-    );
-    end component;
+COMPONENT ila_0
+
+PORT (
+	clk : IN STD_LOGIC;
+
+	probe0 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe1 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe2 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe3 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe4 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe5 : IN STD_LOGIC_VECTOR(0 DOWNTO 0); 
+	probe6 : IN STD_LOGIC_VECTOR(0 DOWNTO 0); 
+	probe7 : IN STD_LOGIC_VECTOR(2 DOWNTO 0); 
+	probe8 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe9 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe10 : IN STD_LOGIC_VECTOR(31 DOWNTO 0); 
+	probe11 : IN STD_LOGIC_VECTOR(31 DOWNTO 0);
+	probe12 : IN STD_LOGIC_VECTOR(31 DOWNTO 0)
+);
+END COMPONENT  ;
 
 
 
