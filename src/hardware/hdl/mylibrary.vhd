@@ -25,6 +25,8 @@ package mylibrary is
     constant J_TYPE_JAL     : std_logic_vector(6 downto 0) := "1101111"; -- JAL
     constant J_TYPE_JALR    : std_logic_vector(6 downto 0) := "1100111"; -- JALR
 
+    constant bad_instr_result : std_logic_vector(31 downto 0) := X"DEADBEEF";
+
 
     type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
     type state_t is (INIT, EXECUTE, FETCH_INSTRUCTION, EXTRA_CYCLE, PANIC);

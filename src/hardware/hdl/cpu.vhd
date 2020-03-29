@@ -33,7 +33,6 @@ end cpu;
 
 architecture behavioural of cpu is
 
-    constant bad_instr_result : std_logic_vector(31 downto 0) := X"DEADBEEF";
 
     -- DISPATCHER
 
@@ -81,14 +80,14 @@ architecture behavioural of cpu is
     signal wb_state, n_wb_state : integer range 0 to 31 := NUM_CORES+2; --6;
 
 
-    signal eu_wb_addr: rat_idx_t(NUM_CORES downto 0) := (others => (others => '0'));
+    signal eu_wb_addr: rat_idx_t(NUM_CORES-1 downto 0) := (others => (others => '0'));
 
-    signal mmu_wb_data : std_logic_vector(31 downto 0);
+    --signal mmu_wb_data : std_logic_vector(31 downto 0);
 
     signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
-    signal eu_wb_fifo_din, eu_wb_fifo_din_r, eu_wb_fifo_dout : wb_fifo_data_t(NUM_CORES-1 downto 0);
-    signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
-    signal mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, mmu_wb_fifo_re, mmu_wb_fifo_full : std_logic;
+    signal eu_wb_fifo_din, eu_wb_fifo_din_r : wb_fifo_data_t(NUM_CORES-1 downto 0);
+    --signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
+    signal mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, mmu_wb_fifo_re : std_logic;
 
 
     signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
@@ -296,7 +295,7 @@ begin
 
 
 
-    fsm: process(mmu_initialized, eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata_r, eu_busy, reg_rs1, reg_rs2, rs1_lock_status, rs2_lock_status, n_pc) --, locks, register_allocation_table, registers)
+    fsm: process(mmu_initialized, eu_wb_fifo_full, rat_index_fifo_initialized, fifos_initialized, state, pc, inst_rdata_r, eu_busy, rs1_lock_status, rs2_lock_status, n_pc) --, locks, register_allocation_table, registers)
     -- variable n_pc_sel : pc_sel_t; --std_logic_vector(31 downto 0);
     begin
         n_state <= state;
@@ -322,9 +321,9 @@ begin
                 end if;
             when EXECUTE =>
 
-                if (((requires_rs1(inst_rdata) = '1') and (rs1_lock_status = '0')) or (requires_rs1(inst_rdata) = '0'))
-                and (((requires_rs2(inst_rdata) = '1') and (rs2_lock_status = '0')) or (requires_rs2(inst_rdata) = '0'))
-                and (((requires_dispatch(inst_rdata) = '1') and is_all(get_eu_we(inst_rdata, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(inst_rdata) = '0'))
+                if (((requires_rs1(inst_rdata_r) = '1') and (rs1_lock_status = '0')) or (requires_rs1(inst_rdata_r) = '0'))
+                and (((requires_rs2(inst_rdata_r) = '1') and (rs2_lock_status = '0')) or (requires_rs2(inst_rdata_r) = '0'))
+                and (((requires_dispatch(inst_rdata_r) = '1') and is_all(get_eu_we(inst_rdata, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(inst_rdata) = '0'))
 
                 then
                     -- n_pc_sel <= get_next_pc(inst_rdata_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
@@ -353,7 +352,7 @@ begin
 
 
     
-process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_dout, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, eu_wb_fifo_dout, eu_rd_slow, eu_wb_data, mmu_wb_wdata, mmu_wb_addr)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, eu_rd_slow, eu_wb_data, mmu_wb_wdata, mmu_wb_addr)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -497,70 +496,70 @@ begin
     end if;
 end process;
 
-process(rst,slow_clk) --clk)--,eu_clk)
-begin
+-- process(rst,slow_clk) --clk)--,eu_clk)
+-- begin
     
-        if (rst = '1') then
+--         if (rst = '1') then
 
-            cti_slow <= (others => '0');
-            cto_slow <= (others => '0');
-            ctwb_slow <= (others => '0');
-
-
-            eu_reg_rs1_slow <= (others => (others => '0'));
-            eu_reg_rs2_slow <= (others => (others => '0'));
-            eu_rd_slow <= (others => (others => '0'));
-            eu_pc_slow <= (others => (others => '0'));
-            eu_instruction_slow <= (others => (others => '0'));
-            eu_instruction_valid_slow <= (others => '0');
-            eu_wb_data <= (others => (others => '0'));
-            eu_wb_fifo_we_r <= (others => '0');
-            eu_wb_fifo_din_r <= (others => (others => '0'));
-            mmu_state <= FETCH_FROM_FIFO;
-        elsif rising_edge(slow_clk) then
-            mmu_state <= n_mmu_state;
-            eu_wb_fifo_we_r <= eu_wb_fifo_we;
-            eu_wb_fifo_din_r <= eu_wb_fifo_din;
-
-            cti_slow <= cti_fast;
-            cto_slow <= cti_slow;
-            ctwb_slow <= cto_slow;
+--             cti_slow <= (others => '0');
+--             cto_slow <= (others => '0');
+--             ctwb_slow <= (others => '0');
 
 
-            eu_reg_rs1_slow <= eu_reg_rs1_fast;
-            eu_reg_rs2_slow <= eu_reg_rs2_fast;
-            eu_rd_slow <= eu_rd_fast;
-            eu_pc_slow <= eu_pc_fast;
-            eu_instruction_slow <= eu_instruction_fast;
-            eu_instruction_valid_slow <= eu_instruction_valid_fast;
-            eu_wb_data <= eu_result;
+--             eu_reg_rs1_slow <= (others => (others => '0'));
+--             eu_reg_rs2_slow <= (others => (others => '0'));
+--             eu_rd_slow <= (others => (others => '0'));
+--             eu_pc_slow <= (others => (others => '0'));
+--             eu_instruction_slow <= (others => (others => '0'));
+--             eu_instruction_valid_slow <= (others => '0');
+--             eu_wb_data <= (others => (others => '0'));
+--             eu_wb_fifo_we_r <= (others => '0');
+--             eu_wb_fifo_din_r <= (others => (others => '0'));
+--             mmu_state <= FETCH_FROM_FIFO;
+--         elsif rising_edge(slow_clk) then
+--             mmu_state <= n_mmu_state;
+--             eu_wb_fifo_we_r <= eu_wb_fifo_we;
+--             eu_wb_fifo_din_r <= eu_wb_fifo_din;
+
+--             cti_slow <= cti_fast;
+--             cto_slow <= cti_slow;
+--             ctwb_slow <= cto_slow;
 
 
-        end if;
-end process;
+--             eu_reg_rs1_slow <= eu_reg_rs1_fast;
+--             eu_reg_rs2_slow <= eu_reg_rs2_fast;
+--             eu_rd_slow <= eu_rd_fast;
+--             eu_pc_slow <= eu_pc_fast;
+--             eu_instruction_slow <= eu_instruction_fast;
+--             eu_instruction_valid_slow <= eu_instruction_valid_fast;
+--             eu_wb_data <= eu_result;
 
-process(mmu_full, cti_fast, cti_slow, cto_slow, ctwb_slow, eu_we_r, ctwb_fast) --, result_r) -- all but MMU
-begin
-    eu_busy(NUM_CORES) <= mmu_full;
 
-    for i in 0 to NUM_CORES-1 loop
+--         end if;
+-- end process;
 
-        eu_wb_fifo_empty(i) <= '1';
-        if (ctwb_slow(i) /= ctwb_fast(i)) then
-            eu_wb_fifo_empty(i) <= '0';
-        end if;
+-- process(mmu_full, cti_fast, cti_slow, cto_slow, ctwb_slow, eu_we_r, ctwb_fast) --, result_r) -- all but MMU
+-- begin
+--     eu_busy(NUM_CORES) <= mmu_full;
 
-        eu_wb_fifo_we(i) <= '0';
-        if  (cto_slow(i) /= ctwb_slow(i)) then --and (eu_instruction_valid_slow(i) = '1') then
-            eu_wb_fifo_we(i) <= '1';
-        end if;
+--     for i in 0 to NUM_CORES-1 loop
 
-        eu_busy(i) <= '1';
-        if is_all_equal(cti_fast(i) & cti_slow(i) & cto_slow(i) & ctwb_slow(i) & ctwb_fast(i)) and (eu_we_r(i) = '0') then
-            eu_busy(i) <= '0';
-        end if;
-    end loop;
-end process;
+--         eu_wb_fifo_empty(i) <= '1';
+--         if (ctwb_slow(i) /= ctwb_fast(i)) then
+--             eu_wb_fifo_empty(i) <= '0';
+--         end if;
+
+--         eu_wb_fifo_we(i) <= '0';
+--         if  (cto_slow(i) /= ctwb_slow(i)) then --and (eu_instruction_valid_slow(i) = '1') then
+--             eu_wb_fifo_we(i) <= '1';
+--         end if;
+
+--         eu_busy(i) <= '1';
+--         if is_all_equal(cti_fast(i) & cti_slow(i) & cto_slow(i) & ctwb_slow(i) & ctwb_fast(i)) and (eu_we_r(i) = '0') then
+--             eu_busy(i) <= '0';
+--         end if;
+--     end loop;
+-- end process;
 
 i_mmu: mmu
     PORT MAP (
@@ -583,156 +582,156 @@ i_mmu: mmu
     data_addr <= i_data_addr;
     data_wdata <= i_data_wdata;
 
-async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
-    variable funct7 : std_logic_vector(6 downto 0);
-    variable funct3 : std_logic_vector(2 downto 0);
-    variable rs1,rs2,rd : std_logic_vector(4 downto 0);
-    variable opcode : std_logic_vector(6 downto 0);
-    variable imm : std_logic_vector(31 downto 0);
-begin
+-- async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
+--     variable funct7 : std_logic_vector(6 downto 0);
+--     variable funct3 : std_logic_vector(2 downto 0);
+--     variable rs1,rs2,rd : std_logic_vector(4 downto 0);
+--     variable opcode : std_logic_vector(6 downto 0);
+--     variable imm : std_logic_vector(31 downto 0);
+-- begin
             
 
-    for i in 0 to NUM_CORES-1 loop
+--     for i in 0 to NUM_CORES-1 loop
 
-        eu_wb_fifo_din(i) <=  eu_wb_addr(i) & eu_wb_data(i);
+--         eu_wb_fifo_din(i) <=  eu_wb_addr(i) & eu_wb_data(i);
 
 
-        funct7 := eu_instruction_slow(i)(31 downto 25);
-        rs2 := eu_instruction_slow(i)(24 downto 20);
-        rs1 := eu_instruction_slow(i)(19 downto 15);
-        funct3 := eu_instruction_slow(i)(14 downto 12);
-        rd := eu_instruction_slow(i)(11 downto 7);
-        opcode := eu_instruction_slow(i)(6 downto 0);
-        imm := decode_imm(eu_instruction_slow(i));
+--         funct7 := eu_instruction_slow(i)(31 downto 25);
+--         rs2 := eu_instruction_slow(i)(24 downto 20);
+--         rs1 := eu_instruction_slow(i)(19 downto 15);
+--         funct3 := eu_instruction_slow(i)(14 downto 12);
+--         rd := eu_instruction_slow(i)(11 downto 7);
+--         opcode := eu_instruction_slow(i)(6 downto 0);
+--         imm := decode_imm(eu_instruction_slow(i));
 
-            eu_wb_addr(i) <= eu_rd_slow(i);
+--             eu_wb_addr(i) <= eu_rd_slow(i);
 
-            case opcode is
-                when R_TYPE =>
-                --     eu_result(i) <= decode_r_type(funct3, funct7, eu_reg_rs1_slow(i), eu_reg_rs2_slow(i));
-                case funct3 is
-                    when "000" =>
-                        case funct7 is
-                            when "0000000" => -- ADD
-                                eu_result(i) <= eu_reg_rs1_slow(i) + eu_reg_rs2_slow(i);
+--             case opcode is
+--                 when R_TYPE =>
+--                 --     eu_result(i) <= decode_r_type(funct3, funct7, eu_reg_rs1_slow(i), eu_reg_rs2_slow(i));
+--                 case funct3 is
+--                     when "000" =>
+--                         case funct7 is
+--                             when "0000000" => -- ADD
+--                                 eu_result(i) <= eu_reg_rs1_slow(i) + eu_reg_rs2_slow(i);
         
-                            when "0100000" => -- SUB
-                                eu_result(i) <= eu_reg_rs1_slow(i) - eu_reg_rs2_slow(i);
+--                             when "0100000" => -- SUB
+--                                 eu_result(i) <= eu_reg_rs1_slow(i) - eu_reg_rs2_slow(i);
         
-                            when others =>
-                                eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
-                        end case;
+--                             when others =>
+--                                 eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+--                         end case;
         
-                    when "001" => -- SLL
-                        eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), false, true);
+--                     when "001" => -- SLL
+--                         eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), false, true);
                         
-                    when "010" => -- SLT
-                        if signed(eu_reg_rs1_slow(i)) < signed(eu_reg_rs2_slow(i)) then
-                            eu_result(i) <= X"00000001";
-                        else
-                            eu_result(i) <= (others => '0');
-                        end if;
+--                     when "010" => -- SLT
+--                         if signed(eu_reg_rs1_slow(i)) < signed(eu_reg_rs2_slow(i)) then
+--                             eu_result(i) <= X"00000001";
+--                         else
+--                             eu_result(i) <= (others => '0');
+--                         end if;
         
-                    when "011" => -- SLTU
-                        if unsigned(eu_reg_rs1_slow(i)) < unsigned(eu_reg_rs2_slow(i)) then
-                            eu_result(i) <= X"00000001";
-                        else
-                            eu_result(i) <= (others => '0');
-                        end if;
+--                     when "011" => -- SLTU
+--                         if unsigned(eu_reg_rs1_slow(i)) < unsigned(eu_reg_rs2_slow(i)) then
+--                             eu_result(i) <= X"00000001";
+--                         else
+--                             eu_result(i) <= (others => '0');
+--                         end if;
         
-                    when "100" => -- XOR
-                        eu_result(i) <= eu_reg_rs1_slow(i) xor eu_reg_rs2_slow(i);
+--                     when "100" => -- XOR
+--                         eu_result(i) <= eu_reg_rs1_slow(i) xor eu_reg_rs2_slow(i);
         
-                    when "101" =>        
-                        case funct7 is
-                            when "0000000" => -- SRL        
-                                eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), false, false);
+--                     when "101" =>        
+--                         case funct7 is
+--                             when "0000000" => -- SRL        
+--                                 eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), false, false);
         
-                            when "0100000" => -- SRA
-                                eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), true, false);
+--                             when "0100000" => -- SRA
+--                                 eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(eu_reg_rs2_slow(i)(4 downto 0))), true, false);
         
-                            when others =>
-                                eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
-                        end case;
+--                             when others =>
+--                                 eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+--                         end case;
         
-                    when "110" => -- OR
-                        eu_result(i) <= eu_reg_rs1_slow(i) or eu_reg_rs2_slow(i);
+--                     when "110" => -- OR
+--                         eu_result(i) <= eu_reg_rs1_slow(i) or eu_reg_rs2_slow(i);
         
-                    when "111" => -- AND
-                        eu_result(i) <= eu_reg_rs1_slow(i) and eu_reg_rs2_slow(i);
-                    when others =>
-                        eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
-                end case;
-                when I_TYPE =>
-                    --eu_result(i) <= decode_i_type(funct3, funct7, eu_reg_rs1_slow(i), decode_imm(eu_instruction_slow(i)));
-                    case funct3 is
-                        when "000" => -- ADDI
-                            eu_result(i) <= eu_reg_rs1_slow(i) + imm;
+--                     when "111" => -- AND
+--                         eu_result(i) <= eu_reg_rs1_slow(i) and eu_reg_rs2_slow(i);
+--                     when others =>
+--                         eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(R_TYPE))) <= '1';
+--                 end case;
+--                 when I_TYPE =>
+--                     --eu_result(i) <= decode_i_type(funct3, funct7, eu_reg_rs1_slow(i), decode_imm(eu_instruction_slow(i)));
+--                     case funct3 is
+--                         when "000" => -- ADDI
+--                             eu_result(i) <= eu_reg_rs1_slow(i) + imm;
                 
-                        when "001" =>
-                            case funct7 is
-                                when "0000000" => -- SLLI
-                                    eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), false, true);
+--                         when "001" =>
+--                             case funct7 is
+--                                 when "0000000" => -- SLLI
+--                                     eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), false, true);
                 
-                                when others =>
-                                    eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
-                            end case;
-                        when "010" => -- SLTI
-                            if signed(eu_reg_rs1_slow(i)) < signed(imm) then
-                                eu_result(i) <= X"00000001";
-                            else
-                                eu_result(i) <= (others => '0');
-                            end if;
+--                                 when others =>
+--                                     eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+--                             end case;
+--                         when "010" => -- SLTI
+--                             if signed(eu_reg_rs1_slow(i)) < signed(imm) then
+--                                 eu_result(i) <= X"00000001";
+--                             else
+--                                 eu_result(i) <= (others => '0');
+--                             end if;
                 
-                        when "011" => -- SLTIU
-                            if unsigned(eu_reg_rs1_slow(i)) < unsigned(imm) then
-                                eu_result(i) <= X"00000001";
-                            else
-                                eu_result(i) <= (others => '0');
-                            end if;
+--                         when "011" => -- SLTIU
+--                             if unsigned(eu_reg_rs1_slow(i)) < unsigned(imm) then
+--                                 eu_result(i) <= X"00000001";
+--                             else
+--                                 eu_result(i) <= (others => '0');
+--                             end if;
                 
-                        when "100" => -- XORI
-                            eu_result(i) <= eu_reg_rs1_slow(i) xor imm;
+--                         when "100" => -- XORI
+--                             eu_result(i) <= eu_reg_rs1_slow(i) xor imm;
                 
-                        when "101" =>
-                            case funct7 is
-                                when "0000000" => -- SRLI
-                                    eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), false, false);
+--                         when "101" =>
+--                             case funct7 is
+--                                 when "0000000" => -- SRLI
+--                                     eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), false, false);
                 
-                                when "0100000" => -- SRAI
-                                    eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), true, false);
+--                                 when "0100000" => -- SRAI
+--                                     eu_result(i) <=  DoShift(eu_reg_rs1_slow(i), to_integer(unsigned(imm(4 downto 0))), true, false);
                 
-                                when others =>
-                                    eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
-                            end case;
-                        when "110" => -- ORI
-                            eu_result(i) <= eu_reg_rs1_slow(i) or imm;
+--                                 when others =>
+--                                     eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+--                             end case;
+--                         when "110" => -- ORI
+--                             eu_result(i) <= eu_reg_rs1_slow(i) or imm;
                 
-                        when "111" => -- ANDI
-                            eu_result(i) <= eu_reg_rs1_slow(i) and imm;
+--                         when "111" => -- ANDI
+--                             eu_result(i) <= eu_reg_rs1_slow(i) and imm;
                 
-                        when others =>
-                            eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
+--                         when others =>
+--                             eu_result(i) <= bad_instr_result; -- decode_error(to_integer(unsigned(I_TYPE))) <= '1';
                 
-                    end case;
+--                     end case;
 
-                when U_TYPE_LUI =>
-                    eu_result(i) <= decode_imm(eu_instruction_slow(i));
+--                 when U_TYPE_LUI =>
+--                     eu_result(i) <= decode_imm(eu_instruction_slow(i));
     
-                when U_TYPE_AUIPC =>
-                    eu_result(i) <= decode_imm(eu_instruction_slow(i)) + eu_pc_slow(i);
+--                 when U_TYPE_AUIPC =>
+--                     eu_result(i) <= decode_imm(eu_instruction_slow(i)) + eu_pc_slow(i);
     
-                when J_TYPE_JAL | J_TYPE_JALR =>
-                    eu_result(i) <= eu_pc_slow(i) + X"00000004";
-                when others =>
-                    eu_result(i) <= bad_instr_result;
-            end case;
+--                 when J_TYPE_JAL | J_TYPE_JALR =>
+--                     eu_result(i) <= eu_pc_slow(i) + X"00000004";
+--                 when others =>
+--                     eu_result(i) <= bad_instr_result;
+--             end case;
 
 
-            --eu_result(i) <= decode_alu_instruction (eu_instruction_slow(i), eu_reg_rs1_slow(i), eu_reg_rs2_slow(i), eu_pc_slow(i), opcodes_supported(i));
-        -- end if;
-    end loop;
-end process;
+--             --eu_result(i) <= decode_alu_instruction (eu_instruction_slow(i), eu_reg_rs1_slow(i), eu_reg_rs2_slow(i), eu_pc_slow(i), opcodes_supported(i));
+--         -- end if;
+--     end loop;
+-- end process;
 
 
 
