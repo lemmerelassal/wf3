@@ -215,7 +215,6 @@ begin
     --     end case;
     -- end process;
 
-    i_data_addr <=  mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
 
     i_ila_0 : ila_0
     PORT MAP (
@@ -351,11 +350,6 @@ begin
                 n_state <= INIT;
         end case;
     end process;
-
-    
-
-    -- mmu_fifo_we <= eu_we_r(NUM_CORES);
-
 
 
     
@@ -522,7 +516,6 @@ begin
             eu_wb_data <= (others => (others => '0'));
             eu_wb_fifo_we_r <= (others => '0');
             eu_wb_fifo_din_r <= (others => (others => '0'));
-            mmu_wb_data <= (others => '0');
             mmu_state <= FETCH_FROM_FIFO;
         elsif rising_edge(slow_clk) then
             mmu_state <= n_mmu_state;
@@ -541,23 +534,6 @@ begin
             eu_instruction_slow <= eu_instruction_fast;
             eu_instruction_valid_slow <= eu_instruction_valid_fast;
             eu_wb_data <= eu_result;
-
-            mmu_wb_data <= data_rdata;
-            if(mmu_funct3(2) = '0') then
-                case mmu_funct3(1 downto 0) is
-                    when "00" =>
-                        mmu_wb_data(31 downto 8) <= (others => data_rdata(7));
-        
-                    when "01" =>
-                        mmu_wb_data(31 downto 16) <= (others => data_rdata(15));
-        
-                    when "11" =>
-                        --decode_error <= '1';
-        
-                    when others =>
-        
-                end case;
-            end if;
 
 
         end if;
@@ -586,110 +562,6 @@ begin
     end loop;
 end process;
 
--- mmu_wb_fifo_din <= mmu_fifo_rdata(134 downto 128) & mmu_wb_data;
--- i_mmu_wb_fifo : wb_fifo
--- PORT MAP (
---     rst => rst,
---     wr_clk => slow_clk,
---     rd_clk => clk,
---     din => mmu_wb_fifo_din,
---     wr_en => mmu_wb_we,
---     rd_en => mmu_wb_fifo_re,
---     dout => mmu_wb_fifo_dout,
---     full => mmu_wb_fifo_full,
---     empty => mmu_wb_fifo_empty
---     );
-
--- -- gen_wb_fifo: for i in NUM_CORES-1 downto 0 generate
--- --     i_eu_wb_fifo : wb_fifo
--- --     PORT MAP (
--- --         rst => eu_wb_fifo_rst,
--- --         wr_clk => slow_clk,
--- --         rd_clk => clk,
--- --         din => eu_wb_fifo_din_r(i), --eu_wb_addr(i) & eu_wb_data(i),
--- --         wr_en => eu_wb_fifo_we_r(i),
--- --         rd_en => eu_wb_fifo_re(i),
--- --         dout => eu_wb_fifo_dout(i),
--- --         full => eu_wb_fifo_full(i),
--- --         empty => eu_wb_fifo_empty(i)
--- --         );
--- --     end generate gen_wb_fifo;
-
--- -- EU0 - MMU
--- mmu_fifo_wdata <= rat_index_r & pc_r & inst_rdata_r & reg_rs2_r & reg_rs1_r;
-
--- --eu_instruction_valid(0) <= '1';
-
---     i_fifo_mmu: fifo_generator_0
---     PORT MAP (
---     rst => eu_wb_fifo_rst,
---     wr_clk => clk,
---     rd_clk => slow_clk,
---     din => mmu_fifo_wdata,
---     wr_en => mmu_fifo_we,
---     rd_en => mmu_fifo_re,
---     dout => mmu_fifo_rdata,
---     full => mmu_fifo_full,
---     empty => mmu_fifo_empty --,
--- --        wr_rst_busy => ,
--- --        rd_rst_busy => 
---     );
-
--- mmu_pc <= mmu_fifo_rdata(127 downto 96);
--- mmu_instruction <= mmu_fifo_rdata(95 downto 64);
--- mmu_opcode <= mmu_instruction(6 downto 0);
--- data_wdata <= mmu_fifo_rdata(63 downto 32);
--- data_addr <= mmu_fifo_rdata(31 downto 0) + decode_imm(mmu_instruction);
--- data_width <= mmu_funct3(1 downto 0);
--- mmu_funct3 <= mmu_instruction(14 downto 12);
-
--- imm_mmu <= decode_imm(mmu_instruction);
-
--- async_eu0: process(mmu_state, mmu_fifo_empty, data_wack, data_rdy, mmu_opcode, fifos_initialized) --, addr_valid)
--- begin
---     n_mmu_state <= mmu_state;
---     mmu_fifo_re <= '0';
---     mmu_wb_we <= '0';
---     data_re <= '0';
---     data_we <= '0';
---     case mmu_state is
---         when MMU_INIT =>
---             if fifos_initialized = '1' then
---                 n_mmu_state <= FETCH_FROM_FIFO;
---             end if;
---         when FETCH_FROM_FIFO =>
---             if mmu_fifo_empty = '0' then
---                 mmu_fifo_re <= '1';
---                 n_mmu_state <= EXECUTE;
---             end if;
---         when EXECUTE =>
---             --if addr_valid = '0' then
---             --    n_mmu_state <= FETCH_FROM_FIFO;
---             if mmu_opcode = I_TYPE_LOAD then
---                 data_re <= '1';
---                 if data_rdy = '1' then
---                     n_mmu_state <= WRITEBACK;
---                 end if;
---             else
---                 data_we <= '1';
---                 if data_wack = '1' then
---                     n_mmu_state <= FETCH_FROM_FIFO;
---                 end if;
---             end if;
---         when WRITEBACK =>
---             data_re <= '1';
---             mmu_wb_we <= '1';
---             n_mmu_state <= FETCH_FROM_FIFO;
---         when others =>
---             n_mmu_state <= FETCH_FROM_FIFO;
---     end case;
--- end process;
-
--- eu_wb_addr(NUM_CORES) <= mmu_fifo_rdata(134 downto 128);
-
-
--- mmu_fifo_wdata <= rat_index_r & pc_r & inst_rdata_r & reg_rs2_r & reg_rs1_r;
-
 i_mmu: mmu
     PORT MAP (
         rst => rst, clk => clk, slow_clk => slow_clk, we => eu_we_r(NUM_CORES), re => mmu_wb_fifo_re,
@@ -700,7 +572,7 @@ i_mmu: mmu
         
         -- Data memory bus
         data_width => data_width,
-        data_addr => data_addr, data_wdata => data_wdata,
+        data_addr => i_data_addr, data_wdata => i_data_wdata,
         data_rdata => data_rdata,
         data_re => data_re, data_we => data_we,
         data_rdy => data_rdy, data_wack => data_wack,
@@ -708,6 +580,8 @@ i_mmu: mmu
         initialized => mmu_initialized, full => mmu_full, empty => mmu_wb_fifo_empty
     );
 
+    data_addr <= i_data_addr;
+    data_wdata <= i_data_wdata;
 
 async_eu_alu: process(eu_instruction_slow, eu_reg_rs1_slow, eu_reg_rs2_slow, eu_wb_data, eu_wb_addr, eu_rd_slow, eu_pc_slow)
     variable funct7 : std_logic_vector(6 downto 0);
