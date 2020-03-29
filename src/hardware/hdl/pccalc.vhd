@@ -28,7 +28,7 @@ begin
 
     n_pc <= next_pc(to_integer(unsigned(instruction(6 downto 0))));
     
-    decode_store: process(pc, reg_rs1, reg_rs2, instruction)
+    decode_store: process(pc, reg_rs1, reg_rs2, instruction, imm_b, imm_jalr, imm_j)
     begin
         next_pc <= (others => pc);
 
