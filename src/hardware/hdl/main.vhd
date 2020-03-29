@@ -203,24 +203,27 @@ end component;
 signal pll_locked : std_logic;
 
 
--- signal rstdebouncecounter : integer range 0 to 262143 := 262143;
+signal rstdebouncecounter : integer range 0 to 16383 := 16383;
 
 
 begin
 
+  -- rst <= btn(0) or btn(1) or btn(2) or btn(3);
 
-  -- process(btn, clk)
-  -- begin
-  --   if (btn(0) or btn(1) or btn(2) or btn(3)) = '1' then
-  --     rstdebouncecounter <= 0;
-  --   elsif rising_edge(clk) then
-  --     if rstdebouncecounter /= 262143 then
-  --       rstdebouncecounter <= rstdebouncecounter + 1;
-  --     end if;
-  --   end if;
-  -- end process;
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      if (btn(0) or btn(1) or btn(2) or btn(3)) = '1' then
+        rstdebouncecounter <= 0;
+      else --if rising_edge(clk) then
+        if rstdebouncecounter < 16383 then
+          rstdebouncecounter <= rstdebouncecounter + 1;
+        end if;
+      end if;
+    end if;
+  end process;
 
-  -- rst <= '0' when rstdebouncecounter = 262143 else '1';
+  rst <= btn(0) or btn(1) or btn(2) or btn(3) when rstdebouncecounter = 16383 else '1';
 
   clk <= CLK100MHZ;
 
@@ -241,7 +244,6 @@ eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
 
 slow_clk <= eighth_clk;
 
-  rst <= btn(0) or btn(1) or btn(2) or btn(3);
 
   inst_rdy <= '1';
 

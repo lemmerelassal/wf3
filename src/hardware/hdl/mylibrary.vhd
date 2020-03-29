@@ -29,7 +29,7 @@ package mylibrary is
 
 
     type pc_sel_t is (PC_ENTRY_POINT, PC_PLUS_ZERO, PC_PLUS_FOUR, PC_PLUS_IMM, RS1_PLUS_IMM);
-    type state_t is (INIT, EXECUTE, FETCH_INSTRUCTION, EXTRA_CYCLE, PANIC);
+    type state_t is (INIT, EXECUTE, FETCH_REGS, FETCH_INSTRUCTION, EXTRA_CYCLE, PANIC);
     type word_t is array (natural range <>) of std_logic_vector(31 downto 0);
     type opcodes_supported_t is array (natural range <>) of std_logic_vector(127 downto 0);
     type lock_t is array (natural range <>) of integer range 0 to NUM_CORES;

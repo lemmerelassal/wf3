@@ -138,7 +138,7 @@ architecture behavioural of cpu is
 
     signal clk_reset_done, slow_clk_reset_done : std_logic;
 
-    signal set_instruction : std_logic;
+    signal set_instruction, set_registers : std_logic;
 
     
 COMPONENT registerfile is
@@ -230,26 +230,26 @@ begin
     -- end process;
 
 
-    -- i_ila_0 : ila_0
-    -- PORT MAP (
-    --     clk => clk,
+    i_ila_0 : ila_0
+    PORT MAP (
+        clk => clk,
     
     
     
-    --     probe0 => i_inst_addr, 
-    --     probe1 => pc, 
-    --     probe2 => n_pc, 
-    --     probe3 => instruction, 
-    --     probe4 => inst_rdata_r, 
-    --     probe5 => (others => rs1_lock_status), 
-    --     probe6 => (others => rs2_lock_status), 
-    --     probe7 => eu_we, 
-    --     probe8 => i_data_addr, 
-    --     probe9 => data_rdata, 
-    --     probe10 => i_data_wdata, 
-    --     probe11 => (others => data_wack),
-    --     probe12 => (others => data_rdy)
-    -- );
+        probe0 => i_inst_addr, 
+        probe1 => pc, 
+        probe2 => n_pc, 
+        probe3 => instruction, 
+        probe4 => inst_rdata_r, 
+        probe5 => (others => rs1_lock_status), 
+        probe6 => (others => rs2_lock_status), 
+        probe7 => eu_we, 
+        probe8 => i_data_addr, 
+        probe9 => data_rdata, 
+        probe10 => i_data_wdata, 
+        probe11 => (others => data_wack),
+        probe12 => (others => data_rdy)
+    );
 
     i_pccalc: pccalc
     PORT MAP (
@@ -325,6 +325,9 @@ begin
         eu_we <= (others => '0');
         update_pc <= '0';
 
+        set_instruction <= '0';
+        set_registers <= '0';
+
         case state is
             when INIT =>
                 -- n_pc_sel <= PC_ENTRY_POINT;
@@ -337,12 +340,20 @@ begin
 
             when FETCH_INSTRUCTION =>
                 set_instruction <= '1';
-                n_state <= EXECUTE;
-            when EXECUTE =>
-
+                n_state <= FETCH_REGS;
+            when FETCH_REGS =>
+                set_registers <= '1';
                 if (((requires_rs1(instruction) = '1') and (rs1_lock_status = '0')) or (requires_rs1(instruction) = '0'))
                 and (((requires_rs2(instruction) = '1') and (rs2_lock_status = '0')) or (requires_rs2(instruction) = '0'))
-                and (((requires_dispatch(instruction) = '1') and is_all(get_eu_we(instruction, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(instruction) = '0'))
+                then
+                    n_state <= EXECUTE;
+                end if;
+            when EXECUTE =>
+
+
+                --and
+                
+                if (((requires_dispatch(instruction) = '1') and is_all(get_eu_we(instruction, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(instruction) = '0'))
 
                 then
                     -- n_pc_sel <= get_next_pc(instruction_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
@@ -457,10 +468,14 @@ begin
 
             pc_r <= pc;
             eu_we_r <= eu_we;
-            rat_index_r <= rat_index;
             inst_rdata_r <= inst_rdata;
-            reg_rs2_r <= reg_rs2;
-            reg_rs1_r <= reg_rs1;
+
+            if set_registers = '1' then
+                reg_rs2_r <= reg_rs2;
+                reg_rs1_r <= reg_rs1;
+                rat_index_r <= rat_index;
+            end if;
+
             wb_state <= n_wb_state;
             -- rat_index_state <= n_rat_index_state;
 
@@ -487,8 +502,8 @@ end process;
 
 i_mmu: mmu
     PORT MAP (
-        rst => rst, clk => clk, slow_clk => slow_clk, we => eu_we(NUM_CORES), re => mmu_wb_fifo_re,
-        rd => rat_index, instruction => instruction, pc => pc, reg_rs1 => reg_rs1, reg_rs2 => reg_rs2,
+        rst => rst, clk => clk, slow_clk => slow_clk, we => eu_we_r(NUM_CORES), re => mmu_wb_fifo_re,
+        rd => rat_index_r, instruction => instruction, pc => pc_r, reg_rs1 => reg_rs1_r, reg_rs2 => reg_rs2_r,
   
         wb_wdata => mmu_wb_wdata,
         wb_addr => mmu_wb_addr,
@@ -510,8 +525,8 @@ i_mmu: mmu
     for i in 0 to NUM_CORES-1 generate
 
         alu_i: alu PORT MAP (
-            rst => rst, clk => clk, slow_clk => slow_clk, we => eu_we(i), re => eu_wb_fifo_re(i),
-            rd => rat_index, instruction => instruction, pc => pc, reg_rs1 => reg_rs1, reg_rs2 => reg_rs2,
+            rst => rst, clk => clk, slow_clk => slow_clk, we => eu_we_r(i), re => eu_wb_fifo_re(i),
+            rd => rat_index_r, instruction => instruction, pc => pc_r, reg_rs1 => reg_rs1_r, reg_rs2 => reg_rs2_r,
     
             wb_wdata => eu_wb_data(i),
             wb_addr => eu_wb_addr(i),
@@ -520,7 +535,7 @@ i_mmu: mmu
         );
     end generate;
 
-    eu_busy(NUM_CORES) <= mmu_full;
-    eu_busy(NUM_CORES-1 downto 0) <= alu_full;
+    eu_busy(NUM_CORES) <= mmu_full or eu_we_r(NUM_CORES);
+    eu_busy(NUM_CORES-1 downto 0) <= alu_full or eu_we_r(NUM_CORES-1 downto 0);
 
 end behavioural;
