@@ -111,7 +111,7 @@ begin
     end process;
 
 
-    process(instruction_slow, reg_rs1_slow, reg_rs2_slow, rd_slow, pc_slow)
+    process(instruction_slow, reg_rs1_slow, reg_rs2_slow, pc_slow)
         variable funct7 : std_logic_vector(6 downto 0);
         variable funct3 : std_logic_vector(2 downto 0);
         variable rs1,rs2,rd : std_logic_vector(4 downto 0);

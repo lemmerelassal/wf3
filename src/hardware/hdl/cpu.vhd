@@ -95,7 +95,7 @@ architecture behavioural of cpu is
     signal registerfile_wb_wdata : std_logic_vector(31 downto 0);
     signal set_eu_wb_fifo_empty_r, eu_wb_fifo_rst : std_logic;
     signal eu_wb_fifo_empty, eu_wb_fifo_re, eu_wb_fifo_full : std_logic_vector(NUM_CORES-1 downto 0);
-    signal eu_wb_fifo_empty_r : std_logic_vector(NUM_CORES-1 downto 0);
+    signal eu_wb_fifo_empty_r, alu_empty, alu_full: std_logic_vector(NUM_CORES-1 downto 0);
 
     -- -- Debug
     signal needs_rs1, needs_rs2, do_writeback : std_logic;
@@ -191,6 +191,19 @@ COMPONENT registerfile is
             data_rdata : in std_logic_vector(31 downto 0);
             data_re, data_we : out std_logic;
             data_rdy, data_wack : in std_logic;
+      
+            initialized, full, empty : out std_logic
+        );
+      END COMPONENT;
+
+      COMPONENT alu is
+        Port (
+            rst, clk, slow_clk, we, re: in std_logic;
+            rd : in std_logic_vector(6 downto 0);
+            instruction, pc, reg_rs1, reg_rs2 : in std_logic_vector(31 downto 0);
+      
+            wb_wdata : out std_logic_vector(31 downto 0);
+            wb_addr : out std_logic_vector(6 downto 0);
       
             initialized, full, empty : out std_logic
         );
@@ -323,7 +336,7 @@ begin
 
                 if (((requires_rs1(inst_rdata_r) = '1') and (rs1_lock_status = '0')) or (requires_rs1(inst_rdata_r) = '0'))
                 and (((requires_rs2(inst_rdata_r) = '1') and (rs2_lock_status = '0')) or (requires_rs2(inst_rdata_r) = '0'))
-                and (((requires_dispatch(inst_rdata_r) = '1') and is_all(get_eu_we(inst_rdata, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(inst_rdata) = '0'))
+                and (((requires_dispatch(inst_rdata_r) = '1') and is_all(get_eu_we(inst_rdata_r, rs1_lock_status, rs2_lock_status, eu_busy,opcodes_supported),'0') = false) or (requires_dispatch(inst_rdata) = '0'))
 
                 then
                     -- n_pc_sel <= get_next_pc(inst_rdata_r, pc,reg_rs1,reg_rs2,rs1_lock_status,rs2_lock_status,eu_busy,opcodes_supported);
@@ -490,7 +503,8 @@ i_mmu: mmu
             wb_wdata => eu_wb_data(i),
             wb_addr => eu_wb_addr(i),
     
-            initialized => mmu_initialized, full => mmu_full, empty => mmu_wb_fifo_empty
+            full => alu_full(i), empty => alu_empty(i)
         );
+    end generate;
 
 end behavioural;
