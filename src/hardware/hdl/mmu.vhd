@@ -12,7 +12,7 @@ use work.mylibrary.all;
 
 entity mmu is
   Port (
-      rst, clk, slow_clk, we, re, empty: in std_logic;
+      rst, clk, slow_clk, we, re: in std_logic;
       rd : in std_logic_vector(6 downto 0);
       instruction, pc, reg_rs1, reg_rs2 : in std_logic_vector(31 downto 0);
 
@@ -26,33 +26,36 @@ entity mmu is
       data_re, data_we : out std_logic;
       data_rdy, data_wack : in std_logic;
 
-      initialized, full : out std_logic
+      initialized, full, empty : out std_logic
   );
 end mmu;
 
 architecture behavioural of mmu is
     
-    signal fifo_rst : std_logic;
+    signal fifo_rst, in_fifo_re, in_fifo_empty, wb_fifo_we, wb_fifo_full : std_logic;
     signal in_fifo_wdata, in_fifo_rdata : std_logic_vector(134 downto 0);
 
     signal state, n_state : integer range 0 to 15 := 0;
 
-    signal wb_fifo_dout : std_logic_vector(38 downto 0);
+    signal wb_fifo_dout, wb_fifo_din : std_logic_vector(38 downto 0);
+    signal i_instruction, i_pc, wb_data : std_logic_vector(31 downto 0);
+    signal i_opcode : std_logic_vector(6 downto 0);
+    signal i_funct3 : std_logic_vector(2 downto 0);
 
 
 begin
     in_fifo_wdata <= rd & pc & instruction & reg_rs2 & reg_rs1;
-    wb_addr <= in_fifo_rdata(134 downto 128);
+    -- wb_addr <= in_fifo_rdata(134 downto 128);
 
 
-    pc <= in_fifo_rdata(127 downto 96);
-    instruction <= in_fifo_rdata(95 downto 64);
-    opcode <= instruction(6 downto 0);
-    funct3 <= instruction(14 downto 12);
+    i_pc <= in_fifo_rdata(127 downto 96);
+    i_instruction <= in_fifo_rdata(95 downto 64);
+    i_opcode <= i_instruction(6 downto 0);
+    i_funct3 <= i_instruction(14 downto 12);
 
     data_wdata <= in_fifo_rdata(63 downto 32);
-    data_addr <= in_fifo_rdata(31 downto 0) + decode_imm(instruction);
-    data_width <= funct3(1 downto 0);
+    data_addr <= in_fifo_rdata(31 downto 0) + decode_imm(i_instruction);
+    data_width <= i_funct3(1 downto 0);
 
     i_fifo_in: fifo_generator_0
     PORT MAP (
@@ -86,7 +89,7 @@ begin
 
 
     wb_wdata <= wb_fifo_dout(31 downto 0);
-    wb_waddr <= wb_fifo_dout(38 downto 32);
+    wb_addr <= wb_fifo_dout(38 downto 32);
 
     process(rst,slow_clk)
     begin
@@ -104,8 +107,8 @@ begin
             wb_data <= (others => '0');
         elsif rising_edge(clk) then
             wb_data <= data_rdata;
-            if(funct3(2) = '0') then
-                case funct3(1 downto 0) is
+            if(i_funct3(2) = '0') then
+                case i_funct3(1 downto 0) is
                     when "00" =>
                         wb_data(31 downto 8) <= (others => data_rdata(7));
         
@@ -122,11 +125,11 @@ begin
         end if;
     end process;
 
-    process(state, in_fifo_empty, data_wack, data_rdy, opcode, fifos_initialized) --, addr_valid)
+    process(state, in_fifo_empty, data_wack, data_rdy, i_opcode, wb_fifo_full) --, addr_valid)
     begin
         n_state <= state;
         in_fifo_re <= '0';
-        wb_we <= '0';
+        wb_fifo_we <= '0';
         data_re <= '0';
         data_we <= '0';
         fifo_rst <= '0';
@@ -149,7 +152,7 @@ begin
             when 14 => --EXECUTE =>
                 --if addr_valid = '0' then
                 --    n_state <= FETCH_FROM_FIFO;
-                if opcode = I_TYPE_LOAD then
+                if i_opcode = I_TYPE_LOAD then
                     data_re <= '1';
                     if data_rdy = '1' then
                         n_state <= 15; --WRITEBACK;
