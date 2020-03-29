@@ -135,11 +135,11 @@ begin
         fifo_rst <= '0';
         initialized <= '1';
         case state is
-            when 0 to 1 =>
-                initialized <= '0';
-                n_state <= state + 1;
+            -- when 0 to 1 =>
+            --     initialized <= '0';
+            --     n_state <= state + 1;
 
-            when 2 to 12 =>
+            when 0 to 12 =>
                 initialized <= '0';
                 fifo_rst <= '1';
                 n_state <= state + 1;
