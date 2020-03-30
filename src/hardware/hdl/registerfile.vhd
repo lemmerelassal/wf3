@@ -86,13 +86,14 @@ begin
     process(rst,clk)
     begin
         if rst = '1' then
-            rat_index_state <= X"20"; --(others => '0');
+            rat_index_state <= (others => '0'); -- X"20"; 
             registers <= (others => (others => '0'));
             rat_index <= (others => '0');
-            for i in 0 to REG_COUNT-1 loop
-                register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
-                -- register_allocation_table <= (others => (others => '0'));
-            end loop;
+            register_allocation_table <= (others => (others => '0'));
+            -- for i in 0 to REG_COUNT-1 loop
+            --     register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
+            --     -- register_allocation_table <= (others => (others => '0'));
+            -- end loop;
             locks <= (others => '0');
 
         elsif rising_edge(clk) then

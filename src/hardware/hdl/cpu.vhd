@@ -87,7 +87,7 @@ architecture behavioural of cpu is
     signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
     signal eu_wb_fifo_din, eu_wb_fifo_din_r : wb_fifo_data_t(NUM_CORES-1 downto 0);
     --signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
-    signal mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, mmu_wb_fifo_re : std_logic;
+    signal mmu_wb_fifo_empty, mmu_empty_r, mmu_wb_fifo_re : std_logic;
 
 
     signal registerfile_wb_waddr: std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
@@ -295,7 +295,7 @@ begin
 
     inst_addr <= i_inst_addr;
 
-    i_data_wdata <= mmu_fifo_rdata(63 downto 32);
+    -- i_data_wdata <= mmu_fifo_rdata(63 downto 32);
     
     rs2 <= to_integer(unsigned(instruction(24 downto 20)));
     rs1 <= to_integer(unsigned(instruction(19 downto 15)));
@@ -385,7 +385,7 @@ begin
 
 
     
-process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_wb_fifo_empty, mmu_wb_fifo_empty_r, eu_rd_slow, eu_wb_data, mmu_wb_wdata, mmu_wb_addr, alu_empty)
+process(eu_wb_fifo_empty, wb_state, eu_wb_fifo_empty_r, mmu_empty, mmu_empty_r, eu_rd_slow, eu_wb_data, mmu_wb_wdata, mmu_wb_addr, alu_empty)
 begin
     set_eu_wb_fifo_empty_r <= '0';
     registerfile_wb_we <= '0';
@@ -412,10 +412,10 @@ begin
         when NUM_CORES+1 =>
             fifos_initialized <= '1';
             set_eu_wb_fifo_empty_r <= '1';
-            if is_all(mmu_wb_fifo_empty & eu_wb_fifo_empty(NUM_CORES-1 downto 0),'1') = false then
+            if is_all(mmu_empty & eu_wb_fifo_empty(NUM_CORES-1 downto 0),'1') = false then
                 n_wb_state <= 0;
                 eu_wb_fifo_re(NUM_CORES-1 downto 0) <= not alu_empty(NUM_CORES-1 downto 0);
-                mmu_wb_fifo_re <= not mmu_wb_fifo_empty;
+                mmu_wb_fifo_re <= not mmu_empty;
             end if;
         -- when 0 to 3 =>
         when 0 to NUM_CORES-1 =>
@@ -427,7 +427,7 @@ begin
         -- when 4 =>
         when NUM_CORES =>
             fifos_initialized <= '1';
-            registerfile_wb_we <= not mmu_wb_fifo_empty_r;
+            registerfile_wb_we <= not mmu_empty_r;
             registerfile_wb_wdata <= mmu_wb_wdata; --mmu_wb_fifo_dout(31 downto 0);
             registerfile_wb_waddr <= mmu_wb_addr; --mmu_wb_fifo_dout(38 downto 32);
             n_wb_state <= wb_state + 1;
@@ -460,7 +460,7 @@ begin
             pc <= entry_point;
             
             eu_wb_fifo_empty_r <= (others => '1');
-            mmu_wb_fifo_empty_r <= '1';
+            mmu_empty_r <= '1';
             wb_state <= NUM_CORES+2;
         else
         -- elsif rising_edge(clk) then
@@ -492,7 +492,7 @@ begin
 
             if set_eu_wb_fifo_empty_r = '1' then
                 eu_wb_fifo_empty_r <=  alu_empty;
-                mmu_wb_fifo_empty_r <= mmu_empty;
+                mmu_empty_r <= mmu_empty;
             end if;
 
         end if;
@@ -515,7 +515,7 @@ i_mmu: mmu
         data_re => data_re, data_we => data_we,
         data_rdy => data_rdy, data_wack => data_wack,
   
-        initialized => mmu_initialized, full => mmu_full, empty => mmu_wb_fifo_empty
+        initialized => mmu_initialized, full => mmu_full, empty => mmu_empty
     );
 
     data_addr <= i_data_addr;
