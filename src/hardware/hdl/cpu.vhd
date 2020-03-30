@@ -40,7 +40,7 @@ architecture behavioural of cpu is
 
     signal state, n_state : state_t;
     signal rs1, rs2, rd : integer range 0 to REG_COUNT-1;
-    signal n_pc_sel : pc_sel_t := PC_ENTRY_POINT;
+    --signal n_pc_sel : pc_sel_t := PC_ENTRY_POINT;
 
 
     -- constant opcodes_eu := 
@@ -65,9 +65,9 @@ architecture behavioural of cpu is
         
     signal pc, n_pc : std_logic_vector(31 downto 0);
 
-    signal eu_result, eu_reg_rs1_fast, eu_reg_rs1_slow, eu_reg_rs2_fast, eu_reg_rs2_slow, eu_pc_fast, eu_pc_slow, eu_instruction_fast, eu_instruction_slow : word_t(NUM_CORES-1 downto 0);
-    signal cti_fast, cti_slow, cto_slow, ctwb_slow, ctwb_fast, eu_instruction_valid_fast, eu_instruction_valid_slow : std_logic_vector(NUM_CORES-1 downto 0);
-    signal eu_rd_fast, eu_rd_slow : rat_idx_t(NUM_CORES-1 downto 0);
+    --signal eu_result, eu_reg_rs1_fast, eu_reg_rs1_slow, eu_reg_rs2_fast, eu_reg_rs2_slow, eu_pc_fast, eu_pc_slow, eu_instruction_fast, eu_instruction_slow : word_t(NUM_CORES-1 downto 0);
+    --signal cti_fast, cti_slow, cto_slow, ctwb_slow, ctwb_fast, eu_instruction_valid_fast, eu_instruction_valid_slow : std_logic_vector(NUM_CORES-1 downto 0);
+    --signal eu_rd_fast, eu_rd_slow : rat_idx_t(NUM_CORES-1 downto 0);
 
 
     -- RAT
@@ -84,8 +84,8 @@ architecture behavioural of cpu is
 
     --signal mmu_wb_data : std_logic_vector(31 downto 0);
 
-    signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
-    signal eu_wb_fifo_din, eu_wb_fifo_din_r : wb_fifo_data_t(NUM_CORES-1 downto 0);
+    --signal eu_wb_fifo_we, eu_wb_fifo_we_r : std_logic_vector(NUM_CORES-1 downto 0);
+    --signal eu_wb_fifo_din, eu_wb_fifo_din_r : wb_fifo_data_t(NUM_CORES-1 downto 0);
     --signal mmu_wb_fifo_dout : std_logic_vector(38 downto 0);
     signal mmu_wb_fifo_empty, mmu_empty_r, mmu_wb_fifo_re : std_logic;
 
@@ -107,16 +107,16 @@ architecture behavioural of cpu is
     signal mmu_wb_addr : std_logic_vector(6 downto 0);
 
 
-    signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
-    signal mmu_state, n_mmu_state : mmu_state_t;
-    signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_fifo_we, mmu_wb_we : std_logic;
-    signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
+    --signal mmu_wb_fifo_din : std_logic_vector(38 downto 0);
+    --signal mmu_state, n_mmu_state : mmu_state_t;
+    --signal mmu_fifo_re, mmu_fifo_empty, mmu_fifo_full, mmu_fifo_we, mmu_wb_we : std_logic;
+    --signal mmu_fifo_wdata, mmu_fifo_rdata : std_logic_vector(134 downto 0);
     signal i_data_wdata : std_logic_vector(31 downto 0);
 
 
-    signal mmu_instruction, mmu_pc, imm_mmu : std_logic_vector(31 downto 0);
-    signal mmu_opcode : std_logic_vector(6 downto 0);
-    signal mmu_funct3 : std_logic_vector(2 downto 0);
+    --signal mmu_instruction, mmu_pc, imm_mmu : std_logic_vector(31 downto 0);
+    --signal mmu_opcode : std_logic_vector(6 downto 0);
+    --signal mmu_funct3 : std_logic_vector(2 downto 0);
 
 
     -- disorganized
@@ -136,7 +136,7 @@ architecture behavioural of cpu is
 
     signal i_data_addr : std_logic_vector(31 downto 0);
 
-    signal clk_reset_done, slow_clk_reset_done : std_logic;
+    --signal clk_reset_done, slow_clk_reset_done : std_logic;
 
     signal set_instruction, set_registers : std_logic;
 
