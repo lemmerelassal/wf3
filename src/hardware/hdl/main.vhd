@@ -189,7 +189,7 @@ signal i_mem_rdata : mem_rdata_t(PERIPHERAL_MAX-1 downto 0) := (others => (other
   signal slow_clk : std_logic;
 
   
-signal half_clk, quarter_clk, eighth_clk : std_logic;
+signal half_clk, quarter_clk, eighth_clk, sixteenth_clk : std_logic;
 signal clk_counter : std_logic_vector(6 downto 0);
 
 
@@ -240,9 +240,10 @@ end process;
 half_clk <= '1' when clk_counter(1 downto 0) >= "10" else '0';
 quarter_clk <=  '1' when clk_counter(2 downto 0) >= "100" else '0';
 eighth_clk <=  '1' when clk_counter(3 downto 0) >= "1000" else '0';
+sixteenth_clk <= '1' when  clk_counter(4 downto 0) >= "10000" else '0';
 
 
-slow_clk <= eighth_clk;
+slow_clk <= sixteenth_clk;
 
 
   inst_rdy <= '1';

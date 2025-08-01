@@ -10,7 +10,7 @@ package mylibrary is
 
 
 
-    constant NUM_CORES: integer := 2;
+    constant NUM_CORES: integer := 4;
     constant entry_point : std_logic_vector(31 downto 0) := X"80010000";
     constant NUM_REGS: integer := 128;
     constant REG_COUNT: integer := 32; -- this is the number of addressable registers in RV32I

@@ -14,16 +14,18 @@ entity registerfile is
   Port (
     rst, clk : in std_logic;
 
+    instruction : in std_logic_vector(31 downto 0);
+
     -- Dispatcher side
-    rs1_addr : in integer range 0 to REG_COUNT-1;
+    -- rs1_addr : in integer range 0 to REG_COUNT-1;
     rs1_dout : out std_logic_vector(31 downto 0);
     rs1_lock_status : out std_logic;
 
-    rs2_addr : in integer range 0 to REG_COUNT-1;
+    -- rs2_addr : in integer range 0 to REG_COUNT-1;
     rs2_dout : out std_logic_vector(31 downto 0);
     rs2_lock_status : out std_logic;
 
-    rd_addr : in integer range 0 to REG_COUNT-1;
+    -- rd_addr : in integer range 0 to REG_COUNT-1;
     rd_vaddr : out std_logic_vector(integer(ceil(log2(real(NUM_REGS-1))))-1 downto 0);
     rd_update : in std_logic;
 
@@ -67,9 +69,14 @@ architecture behavioural of registerfile is
     signal rat_index_fifo_wr_en, rat_index_fifo_rd_en, rat_index_fifo_full, rat_index_fifo_empty: std_logic;
     signal rat_index_state, n_rat_index_state : std_logic_vector(7 downto 0) := (others => '0');
 
+    signal rs1_addr, rs2_addr, rd_addr : integer range 0 to REG_COUNT-1;
 begin
 
     rd_vaddr <= rat_index;
+
+    rs2_addr <= to_integer(unsigned(instruction(24 downto 20)));
+    rs1_addr <= to_integer(unsigned(instruction(19 downto 15)));
+    rd_addr <= to_integer(unsigned(instruction(11 downto 7)));
 
     i_rat_index_fifo : rat_index_fifo
     PORT MAP (
@@ -85,38 +92,40 @@ begin
 
     process(rst,clk)
     begin
-        if rst = '1' then
-            rat_index_state <= (others => '0'); -- X"20"; 
-            registers <= (others => (others => '0'));
-            rat_index <= (others => '0');
-            register_allocation_table <= (others => (others => '0'));
-            -- for i in 0 to REG_COUNT-1 loop
-            --     register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
-            --     -- register_allocation_table <= (others => (others => '0'));
-            -- end loop;
-            locks <= (others => '0');
+        if rising_edge(clk) then
+            if rst = '1' then
+                rat_index_state <= (others => '0'); -- X"20"; 
+                registers <= (others => (others => '0'));
+                rat_index <= (others => '0');
+                register_allocation_table <= (others => (others => '0'));
+                -- for i in 0 to REG_COUNT-1 loop
+                --     register_allocation_table(i) <= std_logic_vector(to_unsigned(i, register_allocation_table(i)'length));
+                --     -- register_allocation_table <= (others => (others => '0'));
+                -- end loop;
+                locks <= (others => '0');
 
-        elsif rising_edge(clk) then
-            rat_index_state <= n_rat_index_state;
-            if rd_update = '1' then
-                register_allocation_table(rd_addr) <= rat_index;
-                rat_index <= rat_index_fifo_dout;
+            else --elsif rising_edge(clk) then
+                rat_index_state <= n_rat_index_state;
+                if rd_update = '1' then
+                    register_allocation_table(rd_addr) <= rat_index;
+                    rat_index <= rat_index_fifo_dout;
+                end if;
+
+
+                for i in 0 to NUM_REGS-1 loop
+
+                    if (rd_update = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = '0') then
+                        locks(i) <= '1';
+                    end if;
+
+                    if (wb_we = '1') and (i = wb_addr) then
+                        registers(i) <= wb_din;
+                        locks(i) <= '0';
+                    end if;
+
+                end loop;
+
             end if;
-
-
-            for i in 0 to NUM_REGS-1 loop
-
-                if (rd_update = '1') and (i = to_integer(unsigned(rat_index))) and (locks(i) = '0') then
-                    locks(i) <= '1';
-                end if;
-
-                if (wb_we = '1') and (i = wb_addr) then
-                    registers(i) <= wb_din;
-                    locks(i) <= '0';
-                end if;
-
-            end loop;
-
         end if;
     end process;
 
